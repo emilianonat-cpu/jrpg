@@ -3,3 +3,5 @@
 /android/
 *.translation
 /build/
+build/
+mobile/.godot/

@@ -1,0 +1,51 @@
+{
+	"_comment": "Central rules registry of the mobile toy (phase 1). Every number lives here. Override at runtime with Rules.set_override() or user://rules_override.json.",
+	"text": {"language": "en"},
+	"art": {"pack": "placeholder"},
+	"body": {
+		"_comment": "The slime's body. radius grows with sqrt(volume): bigger, never stronger.",
+		"radius": 46,
+		"radius_per_volume": 20,
+		"capacity": 9.0,
+		"speed": 260,
+		"weight_slowdown": 0.09,
+		"points": 24,
+		"stiffness": 70,
+		"stiffness_weight_loss": 0.05,
+		"damping": 7,
+		"flatten_wide": 0.75,
+		"flatten_low": 0.6,
+		"weight_squash": 0.025,
+		"weight_squash_max": 0.35,
+		"pulse_decay": 2.5,
+		"alpha": 0.82,
+		"spit_speed": 520,
+		"throw_speed": 900,
+		"reach": 26
+	},
+	"input": {
+		"hold_seconds": 0.22,
+		"look_seconds": 0.45,
+		"drag_pixels": 48,
+		"tap_radius": 70
+	},
+	"camera": {
+		"visible_height": 780,
+		"ground_from_top": 0.78,
+		"slime_from_left": 0.4,
+		"follow_speed": 5.0,
+		"far_parallax": 0.55
+	},
+	"grass": {
+		"blades_per_100px": 7,
+		"height": 300,
+		"part_distance": 60,
+		"part_strength": 0.9,
+		"hide_max_volume": 2.6,
+		"hide_min_flat": 0.6
+	},
+	"world": {
+		"gravity": 2200,
+		"bump_seconds": 0.35
+	}
+}

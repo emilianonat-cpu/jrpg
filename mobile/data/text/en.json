@@ -1,0 +1,18 @@
+{
+	"look.item": "{name}",
+	"look.pedestal.empty": "Pot stand. Empty.",
+	"look.pedestal.full": "Pot stand. Glued pot, cracks and all.",
+	"look.chest": "Chest. {n} coins inside.",
+	"look.roots": "Roots. A small slime fits under.",
+	"look.pool": "The Pool. Where we come back.",
+	"look.tree": "Old tree. It drips resin.",
+	"look.grass": "Tall grass.",
+	"look.slime": "You. {inside}",
+	"look.slime.empty": "Empty.",
+	"fx.too_full": "Too full.",
+	"fx.cant_fit": "Doesn't fit under.",
+	"fx.placed": "There.",
+	"fx.hidden": "Hidden.",
+	"help.start": "Tap the meadow to move. Tap a thing to swallow it. Tap yourself to spit. Hold yourself to flatten. Drag from yourself to throw. Hold a thing to look at it.",
+	"help.restart": "Start over"
+}
