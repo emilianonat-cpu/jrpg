@@ -55,7 +55,7 @@ func _ready() -> void:
 		add_child(s)
 		party[who] = s
 	cam = Camera2D.new()
-	cam.position = Vector2(0, R("cam_y"))
+	cam.position = Vector2(R("cam_x"), R("cam_y"))
 	_cam_base = cam.position
 	add_child(cam)
 	cam.make_current()
@@ -85,6 +85,7 @@ func _ready() -> void:
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.visible = false
 	layer.add_child(help)
+	Music.play("music_heroes")
 	_intro()
 
 
@@ -204,6 +205,7 @@ func choose_attack() -> void:
 		i += 1
 	await _wait(R("walk_out_seconds") * 0.6)
 	# the camera does not follow the party: it goes down to the grass
+	Music.play("music_meadow")
 	var down := create_tween()
 	down.tween_property(cam, "position", Vector2(slime.position.x, -30), 1.3).set_trans(Tween.TRANS_SINE)
 	down.parallel().tween_property(cam, "zoom", cam.zoom * 3.0, 1.3).set_trans(Tween.TRANS_SINE)
@@ -217,14 +219,6 @@ func _hit() -> void:
 	var tw := create_tween()
 	tw.tween_property(flash, "modulate:a", 0.7, 0.04)
 	tw.tween_property(flash, "modulate:a", 0.0, 0.2)
-	# the slash, a stroke of the same ink
-	var arc := ArtSprite.make("slash_arc", false, true)
-	arc.position = slime.position + Vector2(10, -60)
-	arc.z_index = 8
-	add_child(arc)
-	var ta := create_tween()
-	ta.tween_property(arc, "modulate:a", 0.0, 0.35).set_delay(0.1)
-	ta.tween_callback(arc.queue_free)
 	# overkill
 	_number(Content.text("hero.damage", {"n": int(R("damage"))}), slime.position + Vector2(0, -120))
 	# the slime bursts into drops

@@ -31,14 +31,17 @@
 		"hold_seconds": 0.22,
 		"look_seconds": 0.45,
 		"drag_pixels": 48,
-		"tap_radius": 70
+		"tap_radius": 90,
+		"steer_pixels": 70
 	},
 	"camera": {
 		"visible_height": 780,
 		"ground_from_top": 0.78,
 		"slime_from_left": 0.4,
 		"follow_speed": 5.0,
-		"far_parallax": 0.55
+		"far_parallax": 0.55,
+		"heroes_frame": 0.5,
+		"heroes_zoom_out": 1.5
 	},
 	"grass": {
 		"blades_per_100px": 7,
@@ -56,8 +59,7 @@
 		"_comment": "The Heroes crossing the Meadow. decide_seconds = how long the cursor takes before Attack: the slime's real time.",
 		"walk_speed": 150,
 		"step_rate": 1.6,
-		"step_lift": 40,
-		"spot_range": 620,
+		"spot_range": 520,
 		"cursor_step": 0.55,
 		"decide_seconds": 2.8,
 		"strike_delay": 0.55,
@@ -67,7 +69,9 @@
 		"lost_pause": 1.4,
 		"after_pause": 1.6,
 		"trigger_x": 1580,
-		"start_offset": 900
+		"start_offset": 900,
+		"sprite_scale": 1.4,
+		"gap": 150
 	},
 	"story": {
 		"_comment": "The vertical slice day.",
@@ -84,23 +88,24 @@
 		"_comment": "The opening as Brand. Positions in world units (ground y = 0).",
 		"visible_height": 900,
 		"cam_y": -200,
-		"slime_x": -190,
+		"slime_x": -150,
 		"slime_scale": 0.9,
 		"hop": 40,
-		"hero_scale": 1.0,
+		"hero_scale": 0.7,
 		"enter_x": 620,
-		"battle_x": -20,
-		"gap": 95,
+		"battle_x": -10,
+		"gap": 85,
 		"exit_x": 900,
 		"walk_in_seconds": 1.8,
 		"walk_out_seconds": 2.2,
 		"dash_seconds": 0.35,
-		"strike_reach": 150,
+		"strike_reach": 110,
 		"win_seconds": 1.4,
 		"shake": 18,
 		"damage": 999,
 		"drops": 9,
-		"coins": 2
+		"coins": 2,
+		"cam_x": -20
 	},
 	"dimensions": {
 		"_comment": "Test scene 'dimensions'. depth 0 = side view (one line), 1 = full plane. tilt = how much the plane is seen from above (3/4 view). iso uses 2:1 diamonds.",
@@ -116,5 +121,15 @@
 		"hero_speed": 110,
 		"sprite_scale": 0.7,
 		"hero_scale": 0.62
+	},
+	"music": {
+		"_comment": "Music volumes (dB) per track or place, and crossfade time.",
+		"fade_seconds": 0.9,
+		"volume_db": {
+			"music_heroes": -7,
+			"music_meadow": -10,
+			"home": -15,
+			"dimensions": -12
+		}
 	}
 }

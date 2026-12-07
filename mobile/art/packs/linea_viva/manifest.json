@@ -141,8 +141,11 @@
   },
   "goblin": {
    "file": "goblin.png",
-   "frames": 3,
-   "fps": 8
+   "frames": 4,
+   "fps": 3,
+   "still": true,
+   "filter": "nearest",
+   "scale": 5
   },
   "hero_leg": {
    "file": "hero_leg.png"
@@ -155,75 +158,99 @@
   },
   "brand_idle": {
    "file": "brand_idle.png",
-   "frames": 2,
-   "fps": 3,
-   "still": true
+   "frames": 4,
+   "fps": 4,
+   "still": true,
+   "filter": "nearest",
+   "scale": 5
   },
   "brand_walk": {
    "file": "brand_walk.png",
-   "frames": 4,
-   "fps": 8,
-   "still": true
+   "frames": 6,
+   "fps": 10,
+   "still": true,
+   "filter": "nearest",
+   "scale": 5
   },
   "brand_slash": {
    "file": "brand_slash.png",
-   "frames": 3,
-   "fps": 10,
-   "still": true
+   "frames": 6,
+   "fps": 14,
+   "still": true,
+   "filter": "nearest",
+   "scale": 5
   },
   "brand_win": {
    "file": "brand_win.png",
-   "frames": 2,
-   "fps": 4,
-   "still": true
+   "frames": 4,
+   "fps": 6,
+   "still": true,
+   "filter": "nearest",
+   "scale": 5
   },
   "mira_idle": {
    "file": "mira_idle.png",
-   "frames": 2,
-   "fps": 3,
-   "still": true
+   "frames": 4,
+   "fps": 4,
+   "still": true,
+   "filter": "nearest",
+   "scale": 5
   },
   "mira_walk": {
    "file": "mira_walk.png",
-   "frames": 4,
-   "fps": 8,
-   "still": true
+   "frames": 6,
+   "fps": 10,
+   "still": true,
+   "filter": "nearest",
+   "scale": 5
   },
   "mira_slash": {
    "file": "mira_slash.png",
-   "frames": 3,
-   "fps": 10,
-   "still": true
+   "frames": 6,
+   "fps": 14,
+   "still": true,
+   "filter": "nearest",
+   "scale": 5
   },
   "mira_win": {
    "file": "mira_win.png",
-   "frames": 2,
-   "fps": 4,
-   "still": true
+   "frames": 4,
+   "fps": 6,
+   "still": true,
+   "filter": "nearest",
+   "scale": 5
   },
   "temp_idle": {
    "file": "temp_idle.png",
-   "frames": 2,
-   "fps": 3,
-   "still": true
+   "frames": 4,
+   "fps": 4,
+   "still": true,
+   "filter": "nearest",
+   "scale": 5
   },
   "temp_walk": {
    "file": "temp_walk.png",
-   "frames": 4,
-   "fps": 8,
-   "still": true
+   "frames": 6,
+   "fps": 10,
+   "still": true,
+   "filter": "nearest",
+   "scale": 5
   },
   "temp_slash": {
    "file": "temp_slash.png",
-   "frames": 3,
-   "fps": 10,
-   "still": true
+   "frames": 6,
+   "fps": 14,
+   "still": true,
+   "filter": "nearest",
+   "scale": 5
   },
   "temp_win": {
    "file": "temp_win.png",
-   "frames": 2,
-   "fps": 4,
-   "still": true
+   "frames": 4,
+   "fps": 6,
+   "still": true,
+   "filter": "nearest",
+   "scale": 5
   },
   "tap_mark": {
    "file": "tap_mark.png",

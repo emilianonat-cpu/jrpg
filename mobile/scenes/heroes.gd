@@ -1,7 +1,7 @@
 class_name HeroParty
 extends Node2D
-## The Heroes crossing the Meadow, seen from the slime's height: only boots,
-## legs and the hem of a cape fit in the frame. Their line never boils.
+## The Heroes crossing the Meadow, seen from the slime's height: three huge
+## pixel-art figures (Brand in front, Mira, Temp). Their line never boils.
 ##
 ## Their battle is turn-based: when they spot the slime the menu opens and the
 ## cursor takes its time. The slime is not turn-based: while they choose, it
@@ -19,9 +19,9 @@ var menu: HeroMenu
 var meadow: Node2D       # asks: slime, slime_hidden(), coins_near(x, r), take_coin(o)
 var _t := 0.0
 var _step := 0.0
-var _legs: Array[ArtSprite] = []
-var _cape: ArtSprite
-var _sword: ArtSprite
+var _party: Dictionary = {}   # who -> ArtSprite
+var _anim := ""
+var _swinging := false
 var _loot_target: Dictionary = {}
 var _looted := 0
 var _met := false
@@ -29,16 +29,16 @@ var _met := false
 
 func _ready() -> void:
 	z_index = 8
-	for i in 2:
-		var l := ArtSprite.make("hero_leg", true, true)
-		add_child(l)
-		_legs.append(l)
-	_cape = ArtSprite.make("hero_cape", false, true)
-	_cape.centered = true
-	add_child(_cape)
-	_sword = ArtSprite.make("hero_sword", false, true)
-	_sword.visible = false
-	add_child(_sword)
+	var i := 0
+	for who in ["temp", "mira", "brand"]:
+		var sp := ArtSprite.make(who + "_walk")
+		sp.extra_scale = r("sprite_scale")
+		sp.scale *= r("sprite_scale")
+		sp.position = Vector2(r("gap") * (2 - i), 0)
+		sp.z_index = i
+		add_child(sp)
+		_party[who] = sp
+		i += 1
 	visible = false
 
 
@@ -113,7 +113,7 @@ func tick(dt: float) -> void:
 				state = "menu"
 				_t = -r("loot_pause")
 		"strike":
-			if _t >= r("strike_delay") and _sword.visible:
+			if _t >= r("strike_delay") and _swinging:
 				var near := absf(s.position.x - position.x) < r("lunge_range")
 				if near and not meadow.slime_hidden():
 					if meadow.has_method("absorb_hit") and meadow.absorb_hit():
@@ -133,26 +133,38 @@ func _leave(pause: float) -> void:
 	tw.tween_interval(pause)
 	tw.tween_callback(func():
 		menu.close()
-		_sword.visible = false
+		_swinging = false
 		state = "leave")
 
 
 func _swing() -> void:
-	_sword.visible = true
+	_swinging = true
 	var s: Slime = meadow.slime
 	var lunge := clampf(s.position.x - position.x, -r("lunge_range"), r("lunge_range"))
 	var tw := create_tween()
 	tw.tween_property(self, "position:x", position.x + lunge * 0.8, r("strike_delay") * 0.7)
-	_sword.position = Vector2(-60, -900)
-	_sword.rotation = -0.9
-	var sw := create_tween()
-	sw.tween_property(_sword, "rotation", 0.05, r("strike_delay")).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	_set_anim("slash", false)
+
+
+func _set_anim(a: String, looping := true) -> void:
+	if a == _anim:
+		return
+	_anim = a
+	for who in _party:
+		var sp: ArtSprite = _party[who]
+		var id: String = who + "_" + a
+		if a == "slash" and who != "brand":
+			id = who + "_idle"
+		sp.play(id, looping or who != "brand")
 
 
 func _pose() -> void:
-	var a := sin(_step * PI)
-	var lift := r("step_lift")
-	_legs[0].position = Vector2(-70, -maxf(0.0, a) * lift)
-	_legs[1].position = Vector2(70, -maxf(0.0, -a) * lift)
-	_cape.position = Vector2(-10 + sin(_t * 2.0) * 6.0, -820)
-	_cape.rotation = sin(_t * 1.6) * 0.03
+	match state:
+		"walk", "leave", "loot":
+			_set_anim("walk")
+		"menu", "pause":
+			if not _swinging:
+				_set_anim("idle")
+	var right := state == "loot" and float(_loot_target.get("x", position.x)) > position.x
+	for who in _party:
+		_party[who].flip_h = right

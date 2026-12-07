@@ -25,6 +25,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	toy.set_process(false)
 	play()
+	touches()
 	print("FAILS: %d" % fails)
 	get_tree().quit(1 if fails > 0 else 0)
 
@@ -99,3 +100,20 @@ func play() -> void:
 	s.holding = false
 	run(1.0)
 	check(not s.in_hiding, "standing up = visible")
+
+
+func touches() -> void:
+	print("touch: a thing next to the slime is not the slime")
+	var s: Slime = toy.slime
+	toy._drop("seed", s.position + Vector2(s.body.radius() + 30.0, 0), Vector2.ZERO)
+	for i in 30:
+		toy.tick(1.0 / 60.0)
+	var seed: Dictionary = toy.items_on_ground("seed").back()
+	var n: int = s.body.count("seed")
+	var at := Vector2(float(seed.x), -20)
+	toy.press_at(at, Vector2(300, 600))
+	check(s.target == seed, "touching the seed targets the seed at once")
+	toy.release_at(at)
+	for i in 120:
+		toy.tick(1.0 / 60.0)
+	check(s.body.count("seed") == n + 1, "and swallows it, no spit")

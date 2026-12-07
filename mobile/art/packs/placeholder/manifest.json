@@ -147,6 +147,14 @@
   },
   "fanfare_small": {
    "file": "fanfare_small.wav"
+  },
+  "music_heroes": {
+   "file": "music_heroes.wav",
+   "loop": true
+  },
+  "music_meadow": {
+   "file": "music_meadow.wav",
+   "loop": true
   }
  }
 }

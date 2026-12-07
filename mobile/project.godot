@@ -17,6 +17,7 @@ Hooks="*res://core/hooks.gd"
 Rules="*res://core/rules.gd"
 Content="*res://core/content.gd"
 Art="*res://core/art.gd"
+Music="*res://core/music.gd"
 
 [display]
 

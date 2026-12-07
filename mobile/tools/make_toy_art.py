@@ -6,6 +6,7 @@ toy can be judged on feel, not looks. A real art pack only has to list the
 ids it replaces in its own manifest.json. Run from the mobile/ folder:
     python3 tools/make_toy_art.py
 """
+import make_music
 import json, math, os, random, struct, wave
 from PIL import Image, ImageDraw
 
@@ -193,7 +194,7 @@ def main():
             "float_text": {"color": "#2a2522", "outline": "#f4efe3", "size": 34}
         },
         "fonts": {"main": {"file": "atkinson-hyperlegible.woff"}},
-        "sounds": sounds(),
+        "sounds": {**sounds(), **make_music.entries()},
     }
     with open(os.path.join(OUT, "manifest.json"), "w") as f:
         json.dump(manifest, f, indent=1)

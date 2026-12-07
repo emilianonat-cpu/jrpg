@@ -31,6 +31,7 @@ func set_art(id: String, bottom := true) -> void:
 	art_id = id
 	var e := Art.entry(id)
 	texture = Art.texture(id)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if str(e.get("filter", "")) == "nearest" else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	hframes = maxi(1, int(e.get("frames", 1)))
 	_poses = bool(e.get("still", false)) and hframes > 1
 	frame = 0 if still or _poses else randi() % hframes

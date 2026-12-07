@@ -36,6 +36,7 @@ func R(k: String) -> float:
 
 
 func _ready() -> void:
+	Music.play("music_meadow", "dimensions")
 	RenderingServer.set_default_clear_color(Color.html(str(Art.entry("sky").get("color", "#f4efe3"))))
 	var d := Content.dict("dimensions")
 	size = Vector2(float(d.size[0]), float(d.size[1]))

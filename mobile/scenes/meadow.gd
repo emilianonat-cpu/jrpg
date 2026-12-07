@@ -100,6 +100,11 @@ func tick(dt: float) -> void:
 	super.tick(dt)
 	if heroes:
 		heroes.tick(dt)
+		Music.play("music_meadow" if heroes.state in ["idle", "leave"] else "music_heroes")
+		# frame the slime and the Heroes together while they deal with it
+		var near := heroes.state in ["menu", "loot", "strike", "pause"]
+		cam_bias = clampf((heroes.position.x - slime.position.x) * Rules.num("camera.heroes_frame"), -400.0, 400.0) if near else 0.0
+		cam_zoom_out = lerpf(cam_zoom_out, Rules.num("camera.heroes_zoom_out") if near else 1.0, minf(1.0, dt * 2.5))
 		slime.scared = 1.0 if heroes.state in ["menu", "loot", "strike"] else 0.0
 	if state == "home" and heroes.state == "idle" and hero_result == "" and slime.position.x > float(world.get("heroes_trigger_x", Rules.num("heroes.trigger_x"))) and not had_incident:
 		heroes.start(slime.position.x + Rules.num("heroes.start_offset"))
@@ -268,3 +273,10 @@ func _obj(kind: String) -> Dictionary:
 		if o.kind == kind:
 			return o
 	return {}
+
+
+## Dev/screenshot helper: bring the Heroes in now.
+func debug_heroes() -> void:
+	dialogue.auto_seconds = 0.05
+	state = "home"
+	heroes.start(slime.position.x + Rules.num("heroes.start_offset"))

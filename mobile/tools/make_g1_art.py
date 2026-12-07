@@ -12,7 +12,7 @@ judged now; Emiliano's hand drawings replace them id by id later.
 Run from the mobile/ folder:  python3 tools/make_g1_art.py
 """
 import json, math, os, random, shutil
-import hero_figures as HF
+import pixel_heroes as PX
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -263,26 +263,25 @@ def mobs():
     strip("goblin", 140, 230, goblin)
 
 
-def anim(name, w, h, spec, poses, fps, **extra):
-    """A Hero's animation: several poses, clean line (no boil)."""
-    n = len(poses)
-    sheet = Image.new("RGBA", (w * n, h), (0, 0, 0, 0))
-    for f, pose in enumerate(poses):
-        img = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
-        HF.figure(Pen(ImageDraw.Draw(img), f, True), w, h, spec, pose)
-        sheet.paste(img.resize((w, h), Image.LANCZOS), (w * f, 0))
+def px_strip(name, images, fps, scale, **extra):
+    """A pixel-art strip (Heroes, Novecento): nearest filter, played in order."""
+    w, h = images[0].size
+    sheet = Image.new("RGBA", (w * len(images), h), (0, 0, 0, 0))
+    for i, im in enumerate(images):
+        sheet.paste(im, (w * i, 0))
     sheet.save(os.path.join(OUT, name + ".png"))
-    e = {"file": name + ".png", "frames": n, "fps": fps, "still": True}
+    e = {"file": name + ".png", "frames": len(images), "fps": fps, "still": True, "filter": "nearest", "scale": scale}
     e.update(extra)
     manifest["sprites"][name] = e
 
 
 def hero_bodies():
-    """Brand, Mira and Temp in full: the prologue and the top-down test."""
-    fps = {"idle": 3, "walk": 8, "slash": 10, "win": 4}
-    for who, spec in (("brand", HF.BRAND), ("mira", HF.MIRA), ("temp", HF.TEMP)):
-        for pose, frames in HF.POSES.items():
-            anim("%s_%s" % (who, pose), 360, 380, spec, [dict(f, dx=40) for f in frames], fps[pose])
+    """Brand, Mira and Temp in pixel art (tools/pixel_heroes.py): idle, walk, slash, win."""
+    for who, spec in (("brand", PX.BRAND), ("mira", PX.MIRA), ("temp", PX.TEMP)):
+        for pose in PX.POSES:
+            px_strip("%s_%s" % (who, pose), PX.frames(spec, pose), PX.FPS[pose], 5)
+    # Novecento: pixel too, plainer (2 tones, no highlights)
+    px_strip("goblin", PX.goblin_frames(), 3, 5)
 
 
 def heroes():

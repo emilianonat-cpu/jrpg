@@ -20,6 +20,7 @@ var _table_x := 900.0
 
 
 func _ready() -> void:
+	Music.play("music_meadow", "home")
 	RenderingServer.set_default_clear_color(Color.html("#2a2522"))
 	var room := ArtSprite.make("home_room", false)
 	room.centered = false

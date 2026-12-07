@@ -33,6 +33,9 @@ var help: Label
 var aim_line: Line2D
 var font: Font
 var now := 0.0
+## Scenes built on the toy can push the camera (e.g. to frame the Heroes).
+var cam_bias := 0.0
+var cam_zoom_out := 1.0
 var _press: Dictionary = {}
 var _marker: ArtSprite
 var _marker_tw: Tween
@@ -306,11 +309,12 @@ func _update_hidden() -> void:
 
 func _update_camera(dt: float) -> void:
 	var vs := get_viewport_rect().size
-	var vh := Rules.num("camera.visible_height")
+	var vh := Rules.num("camera.visible_height") * cam_zoom_out
 	var z := vs.y / vh
 	cam.zoom = Vector2(z, z)
 	var vw := vs.x / z
-	var want_x := slime.position.x + (0.5 - Rules.num("camera.slime_from_left")) * vw
+	var keep := Rules.num("camera.slime_from_left") * vw - slime.body.radius() * 2.0
+	var want_x := slime.position.x + (0.5 - Rules.num("camera.slime_from_left")) * vw + minf(cam_bias, keep)
 	want_x = clampf(want_x, vw * 0.5, maxf(vw * 0.5, width - vw * 0.5))
 	cam.position.x = lerpf(cam.position.x, want_x, minf(1.0, dt * Rules.num("camera.follow_speed")))
 	cam.position.y = -vh * (Rules.num("camera.ground_from_top") - 0.5)
@@ -340,7 +344,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				slime.holding = false
 			if _press.drag:
 				aim_line.points = PackedVector2Array([slime.position + Vector2(0, -slime.body.radius()), wp])
-		elif moved or _press.steer:
+		elif (moved and event.position.distance_to(_press.screen) > Rules.num("input.steer_pixels")) or _press.steer:
 			# finger held on the world: the slime follows it
 			_press.steer = true
 			_press.world = wp
@@ -362,12 +366,25 @@ func press_at(wp: Vector2, screen: Vector2 = Vector2.ZERO) -> void:
 		var tw := create_tween()
 		tw.tween_property(help, "modulate:a", 0.0, 0.6)
 		tw.tween_callback(func(): help.visible = false)
-	_press = {"world": wp, "screen": screen, "t": now, "on_slime": _on_slime(wp), "drag": false,
-		"looked": false, "steer": false}
-	if not _press.on_slime:
-		# answer the touch at once: start sliding there, decide what it meant on release
+	# decide at once what the finger means: a thing to use, the slime, or a spot.
+	# A thing right next to the slime wins over the slime if the finger is closer to it.
+	var o := _pick(wp, true)
+	var on_slime := _on_slime(wp)
+	if on_slime and not o.is_empty():
+		var r := slime.body.radius()
+		var ds := wp.distance_to(slime.position + Vector2(0, -r))
+		var dobj := absf(wp.x - float(o.x))
+		on_slime = ds < r * 0.7 or ds < dobj
+	_press = {"world": wp, "screen": screen, "t": now, "on_slime": on_slime, "drag": false,
+		"looked": false, "steer": false, "obj": {} if on_slime else o}
+	if on_slime:
+		return
+	if o.is_empty():
 		slime.move_to(wp.x)
 		_mark(wp.x)
+	else:
+		slime.move_to(float(o.x), o)
+		_mark_thing(o)
 
 
 func release_at(wp: Vector2) -> void:
@@ -388,8 +405,21 @@ func release_at(wp: Vector2) -> void:
 		var o := _pick(p.world, true)
 		if not o.is_empty() and absf(float(o.x) - p.world.x) < Rules.num("input.tap_radius") * 0.6:
 			slime.move_to(float(o.x), o)
-	else:
-		tap_world(p.world)
+			_mark_thing(o)
+	# a plain tap was already handled on touch
+
+
+## Feedback for "I'll use that": the thing hops once and gets a ring.
+func _mark_thing(o: Dictionary) -> void:
+	_mark(float(o.x))
+	var n: Node2D = o.get("node")
+	if n == null:
+		return
+	var base := n.scale
+	var tw := create_tween()
+	tw.tween_property(n, "scale", base * Vector2(1.12, 0.9), 0.07)
+	tw.tween_property(n, "scale", base * Vector2(0.94, 1.1), 0.08)
+	tw.tween_property(n, "scale", base, 0.1)
 
 
 ## A little ink ring where the finger asked to go: the touch was heard.
