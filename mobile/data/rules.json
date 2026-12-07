@@ -131,5 +131,33 @@
 			"home": -15,
 			"dimensions": -12
 		}
+	},
+	"plane": {
+		"_comment": "The Meadow on a plane (scenes/plane_world.gd). tilt = how much of the ground you see from above (3/4). depth 0 = side line.",
+		"tilt": 0.55,
+		"unlock_seconds": 2.2,
+		"visible_height": 820,
+		"side_visible_factor": 0.95,
+		"side_lift": 170,
+		"plane_lift": 90,
+		"follow_speed": 6.0,
+		"stand_front": 55,
+		"grass_area_per_blade": 700,
+		"blade_scale": 0.42,
+		"throw_arc": 140,
+		"spit_distance": 120,
+		"throw_distance": 520,
+		"heroes_zoom_out": 1.3,
+		"heroes_frame": 0.65
+	},
+	"plane_heroes": {
+		"_comment": "The Heroes on the plane (scenes/plane_heroes.gd). Missing keys fall back to 'heroes'.",
+		"sprite_scale": 1.0,
+		"gap": 130,
+		"walk_speed": 170,
+		"spot_range": 520,
+		"lose_range": 900,
+		"lunge_range": 330,
+		"loot_range": 700
 	}
 }

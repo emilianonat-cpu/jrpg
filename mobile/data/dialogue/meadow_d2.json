@@ -4,14 +4,6 @@
 		{
 			"who": "mentor",
 			"text": "nov2.m1"
-		},
-		{
-			"who": "mentor",
-			"text": "nov2.m2"
-		},
-		{
-			"who": "mentor",
-			"text": "nov2.m3"
 		}
 	],
 	"mentor_again": [
@@ -89,6 +81,34 @@
 		{
 			"who": "board",
 			"text": "board.d2"
+		}
+	],
+	"opening": [
+		{
+			"who": "mentor",
+			"text": "nov2.look1"
+		},
+		{
+			"who": "mentor",
+			"text": "nov2.look2"
+		}
+	],
+	"after_open": [
+		{
+			"who": "slime",
+			"text": "slime.oh"
+		},
+		{
+			"who": "mentor",
+			"text": "nov2.look3"
+		},
+		{
+			"who": "mentor",
+			"text": "nov2.m2"
+		},
+		{
+			"who": "mentor",
+			"text": "nov2.m3"
 		}
 	]
 }

@@ -98,35 +98,55 @@ func full_run() -> void:
 	await wait(0.3)
 
 
+func plane_go(m: Node, kind: String, n: int = 0, secs := 15.0) -> void:
+	var t: Dictionary = {}
+	var k := 0
+	for x in m.things:
+		if (x.kind == kind or str(x.get("id", "")) == kind) and x.kind != "placed":
+			if k == n:
+				t = x
+				break
+			k += 1
+	if t.is_empty():
+		print("  (no %s %d)" % [kind, n])
+		return
+	m.use(t)
+	await wait_until(func(): return m.path.is_empty() and m.goal.is_empty(), secs)
+	await wait(0.3)
+
+
 func day_two(main: Node) -> void:
-	print("day 2: sprout, mud shell, same pay")
-	check(await wait_until(func(): return main.current.has_method("slime_hidden"), 15.0) and main.current.day == 2, "day 2 on the Meadow")
+	print("day 2: the line opens, sprout, mud shell, same pay")
+	check(await wait_until(func(): return main.current.has_method("jobs_done"), 15.0) and main.current.day == 2, "day 2 on the Meadow")
 	var m: Node = main.current
-	var f := "meadow_d2"
 	m.dialogue.auto_seconds = 0.2
-	await wait(1.5)
-	await wait_until(func(): return not m.dialogue.active, 10.0)
-	await meadow_go(m, at("seed", 0, f))
-	await meadow_go(m, at("pool", 0, f))
+	check(m.mode == "line" and m.depth < 0.01, "day 2 starts on the line")
+	check(await wait_until(func(): return not m.busy and m.mode == "four", 20.0), "Novecento: look down. The line opens: 4 directions")
+	check(m.depth > 0.95, "the plane is seen from above")
+	await plane_go(m, "seed")
+	await plane_go(m, "pool")
 	check(await wait_until(func(): return m.slime.body.count("sprout") == 1, 4.0), "seed + water from the Pool = sprout")
-	await meadow_go(m, at("mud", 0, f))
-	await meadow_go(m, at("pebble", 0, f))
+	await plane_go(m, "mud")
+	await plane_go(m, "pebble")
 	check(await wait_until(func(): return m.slime.body.count("armor") == 1, 4.0), "mud + pebble = shell")
-	for i in 2:
-		await meadow_go(m, at("shard", i, f))
-	await meadow_go(m, at("pedestal", 0, f))
-	await meadow_go(m, at("shard", 2, f), 20.0)
-	await meadow_go(m, at("resin", 0, f))
+	await plane_go(m, "shard", 0)
+	await plane_go(m, "pedestal", 0)
+	await plane_go(m, "shard", 0)
+	await plane_go(m, "shard", 0)
+	await plane_go(m, "resin", 0, 20.0)
 	await wait(2.0)
-	await meadow_go(m, at("pedestal", 1, f), 20.0)
-	check(m.pedestal_full(), "pot and sprout both placed: %s" % [m.slime.body.contents])
-	check(await wait_until(func(): return m.state == "shift" and not m.dialogue.active, 15.0), "day 2 bell")
-	await meadow_go(m, at("pay", 0, f), 20.0)
+	await plane_go(m, "pedestal", 1, 20.0)
+	check(m.jobs_done(), "pot and sprout both placed: %s" % [m.slime.body.contents])
+	check(await wait_until(func(): return m.state == "shift" and not m.busy, 15.0), "day 2 bell")
+	await plane_go(m, "pay", 0, 25.0)
 	check(m.slime.body.count("coin") == 3, "same pay: 3 coins")
-	m.tap_world(Vector2(at("exit", 0, f), -20))
-	check(await wait_until(func(): return m.hero_result != "", 40.0), "the Heroes on the way home")
+	await plane_go(m, "colleague", 0, 25.0)
+	await wait(0.5)
+	m.use(m.find("exit"))
+	check(await wait_until(func(): return m.hero_result != "", 40.0), "the Heroes on the way home (4 directions)")
 	check(m.hero_result == "armored" and not m.had_incident, "the shell took the blow (%s)" % m.hero_result)
-	await meadow_go(m, at("exit", 0, f), 30.0)
+	await wait_until(func(): return m.heroes.state == "idle", 20.0)
+	await plane_go(m, "exit", 0, 30.0)
 	check(await wait_until(func(): return main.current.has_method("give_pay"), 10.0) and main.current.coins == 3, "home on day 2 with 3 coins")
 	var h: Node = main.current
 	h.dialogue.auto_seconds = 0.2

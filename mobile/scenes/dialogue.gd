@@ -25,7 +25,7 @@ var _host: Node2D
 func setup(host: Node2D) -> void:
 	_host = host
 	_bubble = PanelContainer.new()
-	_bubble.z_index = 40
+	_bubble.z_index = 4060
 	_bubble.visible = false
 	_label = Label.new()
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -8,6 +8,7 @@ const MEADOW := preload("res://scenes/meadow.gd")
 const HOME := preload("res://scenes/home.gd")
 const END := preload("res://scenes/end_card.gd")
 const DIMENSIONS := preload("res://scenes/dimensions.gd")
+const PLANE_MEADOW := preload("res://scenes/plane_meadow.gd")
 
 var current: Node
 var fade: ColorRect
@@ -100,7 +101,8 @@ func go_prologue() -> void:
 
 
 func go_meadow() -> void:
-	var m := MEADOW.new()
+	# day 1 on the line; from day 2 the Meadow is a plane (it opens in the morning)
+	var m: Node = MEADOW.new() if day <= 1 else PLANE_MEADOW.new()
 	m.day = day
 	m.day_finished.connect(func(coins):
 		coins_home = coins
