@@ -15,6 +15,7 @@ extends Node2D
 ## Scenes built on it override _arrive(thing) and add their story.
 
 signal arrived(t: Dictionary)
+signal landed(t: Dictionary)   # a spat or thrown thing touched the ground
 
 var layout_id := "dimensions"
 var layout: Dictionary = {}
@@ -36,6 +37,7 @@ var busy := false                  # story moments: no input
 
 var _ground: Polygon2D
 var _edge: Line2D
+var _ground_corners: Array = []
 var _side_ground: Sprite2D
 var _hills: Sprite2D
 var _press: Dictionary = {}
@@ -57,22 +59,33 @@ func _ready() -> void:
 	depth = 0.0 if mode == "line" else 1.0
 	_hills = ArtSprite.make("hills", false, true)
 	_hills.centered = false
-	_hills.scale = Vector2(1.6, 1.6)
 	_hills.z_index = -10
+	_hills.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_hills.region_enabled = true
+	_hills.region_rect = Rect2(0, 0, _hills.texture.get_width() * 8, _hills.texture.get_height())
 	add_child(_hills)
+	var side_id := "ground_side" if Art.has("ground_side") else "ground"
+	var sk := float(Art.entry(side_id).get("scale", 1.0))
 	_side_ground = Sprite2D.new()
-	_side_ground.texture = Art.texture("ground")
+	_side_ground.texture = Art.texture(side_id)
+	_side_ground.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_side_ground.centered = false
 	_side_ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_side_ground.region_enabled = true
-	_side_ground.region_rect = Rect2(0, 0, 8000, 2400)
-	_side_ground.position = Vector2(-2500, 0)
+	_side_ground.region_rect = Rect2(0, 0, 8000 / sk, 2400 / sk)
+	_side_ground.scale = Vector2(sk, sk)
+	_side_ground.position = Vector2(-2500, -2.0 * sk)
 	_side_ground.z_index = -9
 	add_child(_side_ground)
+	var gk := float(Art.entry("ground").get("scale", 1.0))
 	_ground = Polygon2D.new()
 	_ground.texture = Art.texture("ground")
+	_ground.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	_ground.uv = PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)])
+	# the grass goes on past the edges of the walkable plane (margin), so the view never shows the void
+	var mg := P("ground_margin", 900.0)
+	_ground_corners = [Vector2(-mg, -mg), Vector2(size.x + mg, -mg), size + Vector2(mg, mg), Vector2(-mg, size.y + mg)]
+	_ground.uv = PackedVector2Array(_ground_corners.map(func(v): return (v + Vector2(mg, mg)) / gk))
 	_ground.z_index = -8
 	add_child(_ground)
 	_edge = Line2D.new()
@@ -126,10 +139,34 @@ func _build(o: Dictionary) -> void:
 	var k := str(o.kind)
 	var sc := float(o.get("scale", 1.0))
 	if k == "tuft":
+		# little plants scattered on the ground; they sway in the wind
 		var rnd := RandomNumberGenerator.new()
 		rnd.seed = int(o.get("seed", 7))
+		var arts: Array = o.get("arts", ["tuft"])
+		var keep_out: Array = []   # not on top of the pond or of things you use
+		for other in layout.get("objects", []):
+			if other.has("gx") and str(other.kind) in ["pool", "pedestal", "board", "pay", "npc", "exit", "item"]:
+				keep_out.append([_g(other), P("pool_clear", 240.0) if other.kind == "pool" else P("thing_clear", 70.0)])
 		for i in int(o.count):
-			things.append({"kind": "tuft", "g": Vector2(rnd.randf() * size.x, rnd.randf() * size.y), "node": _sprite_at("tuft")})
+			var where := Vector2(rnd.randf() * size.x, rnd.randf() * size.y)
+			var a := str(arts[rnd.randi() % arts.size()])
+			if keep_out.any(func(k): return where.distance_to(k[0]) < k[1]):
+				continue
+			if not Art.has(a):
+				a = "tuft"
+			things.append({"kind": "tuft", "g": where, "node": _sprite_at(a), "phase": rnd.randf() * TAU})
+		return
+	if k == "animal":
+		var rnd := RandomNumberGenerator.new()
+		rnd.seed = int(o.get("seed", 1))
+		for i in int(o.get("count", 1)):
+			var a := {"kind": "animal", "art": str(o.art), "g": _g(o) + Vector2(rnd.randf_range(-120, 120), rnd.randf_range(-80, 80)),
+				"home": _g(o), "range": float(o.get("range", 260)), "speed": float(o.get("speed", 60)),
+				"to": _g(o), "wait": rnd.randf() * 2.0, "skittish": bool(o.get("skittish", false)), "phase": rnd.randf() * TAU}
+			a.node = _sprite_at(str(o.art))
+			a.shadow = _sprite_at("shadow")
+			a.shadow.offset = Vector2.ZERO
+			things.append(a)
 		return
 	if k == "grass":
 		# tall grass: a patch of blades; the slime hides in it when flat and small
@@ -138,8 +175,11 @@ func _build(o: Dictionary) -> void:
 		rnd.seed = int(o.get("seed", 3))
 		var n := int(t.rect.size.x * t.rect.size.y / P("grass_area_per_blade", 900.0))
 		for i in n:
-			var b := {"kind": "blade", "g": t.rect.position + Vector2(rnd.randf() * t.rect.size.x, rnd.randf() * t.rect.size.y)}
-			b.node = _sprite_at("grass_blade" if i % 3 else "grass_blade_light", P("blade_scale", 0.45))
+			var b := {"kind": "blade", "g": t.rect.position + Vector2(rnd.randf() * t.rect.size.x, rnd.randf() * t.rect.size.y), "phase": rnd.randf() * TAU}
+			var bid := "grass_blade_%d" % (i % 4)
+			if not Art.has(bid):
+				bid = "grass_blade" if i % 3 else "grass_blade_light"
+			b.node = _sprite_at(bid, P("blade_scale", 1.0))
 			b.node.flip_h = i % 2 == 0
 			things.append(b)
 		things.append(t)
@@ -150,6 +190,8 @@ func _build(o: Dictionary) -> void:
 		"pool":
 			t.node = _sprite_at("pool")
 			t.node.offset = Vector2.ZERO
+			t.node.material = _water_material()
+			t.base_scale = t.node.scale
 			t.flat = true
 		"item":
 			t.node = _sprite_at(_item_art(str(o.id)))
@@ -215,13 +257,18 @@ func _zfor(y: float) -> int:
 
 
 func _project_all() -> void:
-	_ground.polygon = PackedVector2Array([proj(Vector2.ZERO), proj(Vector2(size.x, 0)), proj(size), proj(Vector2(0, size.y))])
+	# on the line the plane is flat (no area): nothing to draw, and nothing to triangulate
+	_ground.visible = depth > 0.01
+	if _ground.visible:
+		_ground.polygon = PackedVector2Array(_ground_corners.map(func(v): return proj(v)))
 	_ground.modulate.a = depth
-	_edge.points = _ground.polygon
-	_edge.modulate.a = depth
+	_edge.points = PackedVector2Array([proj(Vector2.ZERO), proj(Vector2(size.x, 0)), proj(size), proj(Vector2(0, size.y))])
+	_edge.modulate.a = depth * P("edge_alpha", 0.0)
 	_side_ground.modulate.a = 1.0 - depth
 	_hills.modulate.a = 1.0 - depth
-	_hills.position = Vector2(cam.position.x * 0.6 - 500 if cam else -300, -620)
+	if _hills.texture:
+		var hs := _hills.scale.y
+		_hills.position = Vector2((cam.position.x if cam else 0.0) * 0.6 - 1500.0, -_hills.texture.get_height() * hs + 6.0)
 	for t in things:
 		if not t.has("node"):
 			continue
@@ -231,14 +278,22 @@ func _project_all() -> void:
 		n.z_index = _zfor(p.y)
 		match str(t.kind):
 			"pool":
-				n.scale = Vector2(1.0, 0.35 + depth * 2.2)
+				var bs: Vector2 = t.get("base_scale", Vector2.ONE)
+				n.scale = bs * Vector2(1.0, lerpf(P("pool_side_squash", 0.3), 1.0, depth))
 				n.z_index = -6
 			"tuft":
 				n.visible = depth > 0.02
 				n.modulate.a = depth
+			"prop", "animal":
+				# in the side view, things far from the slime's row are the backdrop
+				var far := clampf(absf(t.g.y - gpos.y) / P("backdrop_rows", 500.0), 0.0, 1.0) * (1.0 - depth)
+				if far > 0.3:
+					n.z_index = -9
+				n.modulate = Color.WHITE.lerp(Color.html(str(Rules.get_value("plane.backdrop_tint", "#a9c4b8"))), far)
 			"blade":
 				# in the side view the blades stand in front of the slime (it hides in them)
 				n.z_index = _zfor(p.y) if depth > 0.01 else 3
+		_sway(t, n)
 		if t.has("shadow"):
 			t.shadow.position = p
 			t.shadow.z_index = -5
@@ -272,6 +327,7 @@ func tick(dt: float) -> void:
 			n.target_x = n.position.x
 			n.tick(dt, func(_a, b): return b)
 	_update_items(dt)
+	_update_animals(dt)
 	_update_hidden()
 	_project_all()
 	_update_camera(dt)
@@ -453,6 +509,7 @@ func _update_items(dt: float) -> void:
 				t.erase("fly")
 				t.node.offset.y = -t.node.texture.get_height() * 0.5
 				Art.play_sound("plop")
+				landed.emit(t)
 		elif t.kind == "placed":
 			t.node.offset.y = -t.node.texture.get_height() * 0.5 - t.lift / maxf(0.01, t.node.scale.y)
 
@@ -672,3 +729,99 @@ func _update_hidden() -> void:
 	slime.in_hiding = hidden_now()
 	if slime.in_hiding and not was:
 		floater(Content.text("fx.hidden"), slime.position + Vector2(0, -slime.radius() * 2.0))
+
+
+# ---------------------------------------------------------------- life
+
+## Wind: plants and trees lean a little, in waves; tall grass parts around the slime.
+func _sway(t: Dictionary, n: Node2D) -> void:
+	var kind := str(t.kind)
+	var amp := 0.0
+	match kind:
+		"blade": amp = P("sway_grass", 0.12)
+		"tuft": amp = P("sway_tuft", 0.07)
+		"prop": amp = P("sway_tree", 0.025) if str(t.get("art", "")).begins_with("tree") else 0.0
+		_: return
+	if amp == 0.0:
+		return
+	var g: Vector2 = t.g
+	var wind := sin(now * P("wind_speed", 1.7) + g.x * 0.011 + g.y * 0.006 + float(t.get("phase", 0.0)) * 0.3)
+	var push := 0.0
+	if kind == "blade" or kind == "tuft":
+		var d := g - gpos
+		var r := P("part_radius", 110.0)
+		if d.length() < r and slime.visible:
+			push = signf(d.x if absf(d.x) > 2.0 else 1.0) * P("part_amount", 0.55) * (1.0 - d.length() / r)
+	n.skew = wind * amp + push
+
+
+func _water_material() -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = """
+shader_type canvas_item;
+uniform float speed = 1.5;
+void fragment() {
+	vec2 px = 1.0 / vec2(textureSize(TEXTURE, 0));
+	float w = sin(TIME * speed + floor(UV.y / px.y) * 0.7) * px.x * 0.6;
+	vec4 c = texture(TEXTURE, UV + vec2(floor(w / px.x + 0.5) * px.x, 0.0));
+	float glint = step(0.995, fract(sin(dot(floor(UV / px), vec2(12.9898, 78.233)) + floor(TIME * 2.0)) * 43758.5453));
+	COLOR = vec4(mix(c.rgb, vec3(1.0), glint * c.a * 0.7), c.a);
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	return m
+
+
+## Animals graze, stroll about their spot, and scatter if the slime comes close.
+func _update_animals(dt: float) -> void:
+	for a in things:
+		if a.kind != "animal":
+			continue
+		var n: Node2D = a.node
+		var d: Vector2 = a.g - gpos
+		if a.skittish and slime.visible and d.length() < P("animal_flee", 140.0):
+			if not a.get("fleeing", false):
+				a.fleeing = true
+				emote_at(n, "exclamation")
+				Art.play_sound("blip")
+			a.to = (a.g + d.normalized() * 220.0).clamp(Vector2.ZERO, size)
+			a.wait = 0.0
+		var dv: Vector2 = a.to - a.g
+		var sp: float = a.speed * (2.6 if a.get("fleeing", false) else 1.0) * dt
+		if dv.length() > 3.0:
+			a.g += dv.normalized() * minf(sp, dv.length())
+			if absf(dv.x) > 0.5:
+				n.flip_h = dv.x > 0.0
+			a.phase += dt * 14.0
+			n.offset.y = -n.texture.get_height() * 0.5 - absf(sin(a.phase)) * 1.5
+		else:
+			a.fleeing = false
+			n.offset.y = -n.texture.get_height() * 0.5
+			a.wait -= dt
+			if a.wait <= 0.0:
+				var rnd := randf() * TAU
+				a.to = (a.home + Vector2(cos(rnd), sin(rnd)) * randf() * a.range).clamp(Vector2.ZERO, size)
+				a.wait = randf_range(1.5, 4.5)
+
+
+## A little speech-bubble icon over someone (Kenney's emotes): !, ?, zzz, hearts...
+func emote_at(n: Node2D, id: String, secs := 1.3) -> void:
+	if not is_instance_valid(n) or not Art.has("emote_" + id):
+		return
+	var e := ArtSprite.make("emote_" + id, false)
+	var h := 100.0
+	if n is ArtSprite:
+		h = n.size().y
+	elif n is Slime:
+		h = n.radius() * 2.2
+	e.position = n.position + Vector2(0, -h - 40.0)
+	e.z_index = 4040
+	add_child(e)
+	var s0 := e.scale
+	e.scale = s0 * 0.2
+	var tw := create_tween()
+	tw.tween_property(e, "scale", s0, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(secs)
+	tw.tween_property(e, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(e.queue_free)

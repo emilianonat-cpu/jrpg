@@ -84,6 +84,15 @@
 			"tags": [
 				"armor"
 			]
+		},
+		"mushroom": {
+			"volume": 0.6,
+			"weight": 0.5,
+			"art": "item_mushroom",
+			"sound": "gulp",
+			"tags": [
+				"spores"
+			]
 		}
 	},
 	"recipes": [

@@ -1,0 +1,118 @@
+{
+	"_comment": "Day 3 (Turno 3). The Meadow is open from the morning. Quota: 2 pots + 1 sprout, same pay. The Heroes come twice: once during the shift, once on the way home. Gig wants to see them up close: tell him not to, or don't.",
+	"morning": [
+		{
+			"who": "mentor",
+			"text": "nov3.1"
+		},
+		{
+			"who": "mentor",
+			"text": "nov3.2"
+		}
+	],
+	"mentor_again": [
+		{
+			"who": "mentor",
+			"text": "nov3.3"
+		}
+	],
+	"mentor_pot_done": [
+		{
+			"who": "mentor",
+			"text": "nov3.4"
+		}
+	],
+	"shift_over": [
+		{
+			"who": "mentor",
+			"text": "nov3.5"
+		},
+		{
+			"who": "mentor",
+			"text": "nov3.6"
+		},
+		{
+			"who": "mentor",
+			"text": "nov3.7"
+		}
+	],
+	"mentor_after_pay": [
+		{
+			"who": "mentor",
+			"text": "nov3.8"
+		}
+	],
+	"mentor_after_incident": [
+		{
+			"who": "mentor",
+			"text": "nov3.9"
+		},
+		{
+			"who": "mentor",
+			"text": "nov3.10"
+		}
+	],
+	"not_yet": [
+		{
+			"who": "mentor",
+			"text": "nov3.11"
+		}
+	],
+	"gig": [
+		{
+			"who": "colleague",
+			"text": "gig3.1"
+		},
+		{
+			"who": "colleague",
+			"text": "gig3.2"
+		},
+		{
+			"who": "slime",
+			"text": "gig3.3"
+		},
+		{
+			"who": "colleague",
+			"text": "gig3.4"
+		}
+	],
+	"gig_after": [
+		{
+			"who": "colleague",
+			"text": "gig3.5"
+		}
+	],
+	"gig_after_hit": [
+		{
+			"who": "colleague",
+			"text": "gig3.6"
+		},
+		{
+			"who": "colleague",
+			"text": "gig3.7"
+		},
+		{
+			"who": "colleague",
+			"text": "gig3.8"
+		}
+	],
+	"gig_going": [
+		{
+			"who": "colleague",
+			"text": "gig3.9"
+		}
+	],
+	"pool_mate": [
+		{
+			"who": "pool_mate",
+			"text": "pool3.1",
+			"name": false
+		}
+	],
+	"board": [
+		{
+			"who": "board",
+			"text": "board3.1"
+		}
+	]
+}

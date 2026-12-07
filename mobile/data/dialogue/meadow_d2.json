@@ -62,6 +62,14 @@
 		{
 			"who": "colleague",
 			"text": "gig2.2"
+		},
+		{
+			"who": "colleague",
+			"text": "gig2.shroom1"
+		},
+		{
+			"who": "colleague",
+			"text": "gig2.shroom2"
 		}
 	],
 	"gig_after": [

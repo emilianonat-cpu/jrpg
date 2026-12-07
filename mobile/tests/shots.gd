@@ -25,6 +25,9 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	var sc := str(args.get("scene", "res://scenes/main.tscn"))
 	node = load(sc).instantiate() if sc.ends_with(".tscn") else load(sc).new()
+	for kv in str(args.get("set", "")).split(";", false):   # set=day:1 -> node.day = 1 before it starts
+		var p: PackedStringArray = kv.split(":")
+		node.set(p[0], int(p[1]) if p[1].is_valid_int() else p[1])
 	add_child(node)
 
 func _process(dt: float) -> void:

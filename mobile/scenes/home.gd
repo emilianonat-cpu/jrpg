@@ -50,7 +50,7 @@ func _ready() -> void:
 	add_child(cam)
 	cam.make_current()
 	var vs := get_viewport_rect().size
-	var z := minf(vs.x / 1200.0, vs.y / 1100.0)
+	var z := minf(vs.x / Rules.num("home.view_width", 1200.0), vs.y / 1100.0)
 	cam.zoom = Vector2(z, z)
 	dialogue = Dialogue.new()
 	add_child(dialogue)

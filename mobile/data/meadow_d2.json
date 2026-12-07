@@ -31,8 +31,19 @@
 	"objects": [
 		{
 			"kind": "tuft",
-			"count": 110,
-			"seed": 11
+			"count": 150,
+			"seed": 11,
+			"arts": [
+				"tuft",
+				"tuft_b",
+				"tuft",
+				"flowers",
+				"tuft_dry",
+				"flowers",
+				"tuft_b",
+				"tuft",
+				"mushrooms"
+			]
 		},
 		{
 			"kind": "pool",
@@ -79,7 +90,7 @@
 		},
 		{
 			"kind": "prop",
-			"art": "tree_small",
+			"art": "tree_pine",
 			"gx": 420,
 			"gy": 220
 		},
@@ -91,7 +102,7 @@
 		},
 		{
 			"kind": "prop",
-			"art": "tree_small",
+			"art": "tree_pine",
 			"gx": 300,
 			"gy": 1080
 		},
@@ -163,7 +174,7 @@
 		},
 		{
 			"kind": "prop",
-			"art": "tree_small",
+			"art": "tree_autumn",
 			"gx": 2250,
 			"gy": 260,
 			"scale": 1.3
@@ -179,6 +190,157 @@
 			"gx": 2400,
 			"gy": 700,
 			"art": "sign_home"
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 150,
+			"gy": 30,
+			"scale": 1.0
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 700,
+			"gy": 20,
+			"scale": 1.0
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 1300,
+			"gy": 20,
+			"scale": 1.0
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 2050,
+			"gy": 30,
+			"scale": 1.0
+		},
+		{
+			"kind": "prop",
+			"art": "tree_pine",
+			"gx": 60,
+			"gy": 1150
+		},
+		{
+			"kind": "prop",
+			"art": "tree",
+			"gx": 820,
+			"gy": 1140
+		},
+		{
+			"kind": "prop",
+			"art": "tree_small",
+			"gx": 1380,
+			"gy": 1160
+		},
+		{
+			"kind": "prop",
+			"art": "tree_pine",
+			"gx": 2150,
+			"gy": 1120
+		},
+		{
+			"kind": "prop",
+			"art": "well",
+			"gx": 620,
+			"gy": 820
+		},
+		{
+			"kind": "prop",
+			"art": "barrel",
+			"gx": 900,
+			"gy": 470
+		},
+		{
+			"kind": "animal",
+			"art": "sheep",
+			"gx": 1100,
+			"gy": 800,
+			"count": 3,
+			"range": 220,
+			"speed": 40,
+			"skittish": true,
+			"seed": 4
+		},
+		{
+			"kind": "animal",
+			"art": "chicken",
+			"gx": 700,
+			"gy": 1000,
+			"count": 2,
+			"range": 160,
+			"speed": 70,
+			"skittish": true,
+			"seed": 9
+		},
+		{
+			"kind": "animal",
+			"art": "cow",
+			"gx": 2150,
+			"gy": 850,
+			"count": 1,
+			"range": 150,
+			"speed": 25,
+			"seed": 2
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 2600,
+			"gy": 10
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": -350,
+			"gy": 10
+		},
+		{
+			"kind": "prop",
+			"art": "bush",
+			"gx": 1000,
+			"gy": 700
+		},
+		{
+			"kind": "prop",
+			"art": "berry_bush",
+			"gx": 1700,
+			"gy": 1100
+		},
+		{
+			"kind": "prop",
+			"art": "stump",
+			"gx": 560,
+			"gy": 330
+		},
+		{
+			"kind": "prop",
+			"art": "sunflower",
+			"gx": 330,
+			"gy": 900
+		},
+		{
+			"kind": "prop",
+			"art": "fence",
+			"gx": 2080,
+			"gy": 720
+		},
+		{
+			"kind": "prop",
+			"art": "fence",
+			"gx": 2200,
+			"gy": 720
+		},
+		{
+			"kind": "item",
+			"id": "mushroom",
+			"gx": 1700,
+			"gy": 860
 		}
-	]
+	],
+	"opens": true
 }

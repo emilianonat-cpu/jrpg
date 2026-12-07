@@ -56,7 +56,11 @@ func go_start() -> void:
 	t.add_theme_font_size_override("font_size", 56)
 	t.add_theme_color_override("font_color", Color.html("#2a2522"))
 	box.add_child(t)
-	for pair in [["start.slice", go_prologue], ["start.dimensions", go_dimensions]]:
+	var pairs := [["start.slice", go_prologue]]
+	for d in range(2, Rules.integer("story.days", 1) + 1):   # test build: jump to a day
+		pairs.append(["start.day_%d" % d, func(): day = d; go_meadow()])
+	pairs.append(["start.dimensions", go_dimensions])
+	for pair in pairs:
 		var b := Button.new()
 		b.text = Content.text(pair[0])
 		b.custom_minimum_size = Vector2(0, 110)
@@ -101,8 +105,8 @@ func go_prologue() -> void:
 
 
 func go_meadow() -> void:
-	# day 1 on the line; from day 2 the Meadow is a plane (it opens in the morning)
-	var m: Node = MEADOW.new() if day <= 1 else PLANE_MEADOW.new()
+	# every day runs on the plane engine: day 1 stays on the line, day 2 opens it
+	var m: Node = PLANE_MEADOW.new() if Rules.flag("story.plane_day_one", true) or day > 1 else MEADOW.new()
 	m.day = day
 	m.day_finished.connect(func(coins):
 		coins_home = coins

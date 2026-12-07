@@ -19,8 +19,20 @@ Tap the meadow to move. Tap a thing to swallow it or use it. Tap the slime to sp
 - Exception agreed in the design doc: the slime's shape is computed (it must deform); its colours come from the art pack (`ui.slime_skin`).
 - Placeholder art and sounds: `python3 tools/make_toy_art.py`.
 
+## Art (m06)
+- Active pack: `prato_pixel` (rules `art.pack`), made by `python3 tools/make_pixel_pack.py [kenney checkout]` from **Kenney's CC0 tiles** (`art/sources/kenney/`, see `CREDITS.md` there). Ids it lacks come from its base pack `linea_viva` (manifest `"base"`).
+- Images are separate sprites; the code animates and populates: wind on grass, plants and trees, grass that parts around the slime, pond shimmer (shader), animals that graze and flee, emote bubbles.
+- Heroes and Novecento: `tools/pixel_heroes.py`. Music: `tools/make_music.py`.
+
+## Days (m06)
+All days run on the plane engine (`scenes/plane_meadow.gd` on `scenes/plane_world.gd`), layout `data/meadow_dN.json`, lines `data/dialogue/meadow_dN.json`:
+1. on the line (side view); 2. the line opens into the plane, 4 directions; 3. open from the start, 2 pots + 1 sprout, the Heroes come twice, Gig goes to see them (talk to him first, or don't). Blue mushroom: throw it at the Heroes and they nap.
+
 ## Test
     godot --headless --path . res://tests/toy_test.tscn
+    godot --headless --fixed-fps 60 --path . res://tests/slice_test.tscn   # prologue, days 1-3, home, end
+    godot --headless --fixed-fps 60 --path . res://tests/plane_test.tscn   # Heroes on the plane, mushroom, Gig
+    godot --headless --fixed-fps 60 --path . res://tests/dimensions_test.tscn
 
 Checks the body rules, then plays the toy by itself (glue the pot, place it, roots too full and empty, spit, coins in the chest, hide in the grass).
 

@@ -61,29 +61,33 @@ func full_run() -> void:
 	await wait(0.5)
 	check(main.current.has_method("choose_attack"), "starts with the prologue")
 	main.current.choose_attack()
-	check(await wait_until(func(): return main.current.has_method("slime_hidden"), 30.0), "prologue ends on the Meadow")
+	check(await wait_until(func(): return main.current.has_method("jobs_done"), 30.0), "prologue ends on the Meadow")
 	var m: Node = main.current
+	check(m.day == 1 and m.mode == "line", "day 1: the Meadow on the line")
 	m.dialogue.auto_seconds = 0.2
-	await wait_until(func(): return not m.dialogue.active and m.state == "morning", 10.0)
-	await wait(1.5)
-	await wait_until(func(): return not m.dialogue.active, 10.0)
-	for x in [at("shard"), at("shard", 1), at("shard", 2), at("resin")]:
-		await meadow_go(m, x)
+	await wait_until(func(): return not m.busy and not m.dialogue.active, 15.0)
+	await plane_go(m, "shard", 0)
+	await plane_go(m, "shard", 0)
+	await plane_go(m, "shard", 0)
+	await plane_go(m, "resin", 0, 20.0)
 	await wait(2.0)
 	check(m.slime.body.contents == ["pot"], "glued the pot: %s" % [m.slime.body.contents])
-	await meadow_go(m, at("pedestal"))
+	await plane_go(m, "pedestal", 0, 20.0)
 	check(m.pedestal_full(), "pot on the stand")
-	check(await wait_until(func(): return m.state == "shift" and not m.dialogue.active, 15.0), "shift bell, Novecento talks")
-	await meadow_go(m, at("pay"))
+	check(await wait_until(func(): return m.state == "shift" and not m.busy, 15.0), "shift bell, Novecento talks")
+	await plane_go(m, "pay", 0, 25.0)
 	check(m.state == "home" and m.slime.body.count("coin") == 3, "pay inside: 3 coins")
-	await meadow_go(m, at("grass"), 20.0)
+	var grass: Dictionary = m.find("grass")
+	m.go_to(Vector2(grass.rect.get_center().x, m.gpos.y))
+	await wait_until(func(): return m.path.is_empty(), 20.0)
 	m.slime.holding = true
 	await wait(0.6)
-	check(m.slime.in_hiding, "flat in the tall grass with the pay")
-	check(await wait_until(func(): return m.hero_result != "", 30.0), "the Heroes came and went (%s)" % m.hero_result)
+	check(m.hidden_now(), "flat in the tall grass with the pay")
+	check(await wait_until(func(): return m.hero_result != "", 40.0), "the Heroes came and went (%s)" % m.hero_result)
 	check(m.hero_result in ["passed", "hidden"], "not seen")
 	m.slime.holding = false
-	await meadow_go(m, at("exit"), 20.0)
+	await wait_until(func(): return m.heroes.state == "idle", 20.0)
+	await plane_go(m, "exit", 0, 30.0)
 	check(await wait_until(func(): return main.current.has_method("give_pay"), 10.0), "home")
 	var h: Node = main.current
 	check(h.coins == 3, "home with 3 coins")
@@ -93,6 +97,7 @@ func full_run() -> void:
 	check(await wait_until(func(): return h._phase == "done", 20.0), "Ada counted, Bit played")
 	check(h.given == 3, "gave 3 coins")
 	await day_two(main)
+	await day_three(main)
 	check(await wait_until(func(): return main.current is CanvasLayer, 20.0), "end card")
 	main.queue_free()
 	await wait(0.3)
@@ -154,14 +159,42 @@ func day_two(main: Node) -> void:
 	h.give_pay()
 
 
-func _meadow_with_pay() -> Node:
-	var m: Node = load("res://scenes/meadow.gd").new()
-	add_child(m)
-	await wait(0.3)
+func day_three(main: Node) -> void:
+	print("day 3: open from the start, 2 pots + 1 sprout")
+	check(await wait_until(func(): return main.current.has_method("jobs_done") and main.current.day == 3, 20.0), "day 3 on the Meadow")
+	var m: Node = main.current
 	m.dialogue.auto_seconds = 0.1
-	await wait_until(func(): return not m.dialogue.active and m.dialogue.speakers.size() > 0, 5.0)
-	await wait(1.5)
-	await wait_until(func(): return not m.dialogue.active, 10.0)
+	check(m.mode == "four" and m.depth > 0.95, "day 3 starts on the plane")
+	await wait_until(func(): return not m.busy, 15.0)
+	m._round = 99   # the Heroes' rounds have their own test (gig_run)
+	await plane_go(m, "seed")
+	await plane_go(m, "pool")
+	await wait_until(func(): return m.slime.body.count("sprout") == 1, 4.0)
+	await plane_go(m, "pedestal", 0, 20.0)
+	for pot in 2:
+		for i in 3:
+			await plane_go(m, "shard", 0, 20.0)
+		await plane_go(m, "resin", 0, 25.0)
+		await wait(2.0)
+		await plane_go(m, "pedestal", 1 + pot, 25.0)
+	check(m.jobs_done(), "two pots and a sprout: %s" % [m.slime.body.contents])
+	check(await wait_until(func(): return m.state == "shift" and not m.busy, 15.0), "day 3 bell")
+	await plane_go(m, "pay", 0, 25.0)
+	check(m.slime.body.count("coin") == 3, "same pay again: 3 coins")
+	await plane_go(m, "exit", 0, 40.0)
+	check(await wait_until(func(): return main.current.has_method("give_pay"), 10.0), "home on day 3")
+	var h: Node = main.current
+	h.dialogue.auto_seconds = 0.2
+	await wait_until(func(): return h._phase == "give", 15.0)
+	h.give_pay()
+
+
+func _meadow_with_pay() -> Node:
+	var m: Node = load("res://scenes/plane_meadow.gd").new()
+	m.day = 1
+	add_child(m)
+	m.dialogue.auto_seconds = 0.05
+	await wait_until(func(): return not m.busy, 15.0)
 	m.state = "home"
 	for i in 3:
 		m.slime.body.contents.append("coin")
@@ -170,31 +203,31 @@ func _meadow_with_pay() -> Node:
 
 
 func incident_run() -> void:
-	print("incident with the pay")
+	print("day 1, incident with the pay")
 	var m: Node = await _meadow_with_pay()
 	var finished := [-1]
 	m.day_finished.connect(func(c): finished[0] = c)
-	m.tap_world(Vector2(at("tree") + 150.0, -20))
-	check(await wait_until(func(): return m.heroes.state == "menu", 25.0), "spotted: their menu opens")
+	m.go_to(Vector2(2300, m.gpos.y))
+	check(await wait_until(func(): return m.heroes.state == "menu", 30.0), "spotted: their menu opens")
 	check(await wait_until(func(): return m.had_incident, 10.0), "Brand's attack: incident")
-	await wait(1.0)
-	check(m.items_on_ground("coin").is_empty() and m.slime.body.count("coin") == 0, "the pay is gone: Brand took it")
-	check(await wait_until(func(): return m.slime.visible, 6.0) and m.slime.position.x < 400.0, "back at the Pool")
-	await wait_until(func(): return m.heroes.state == "idle", 20.0)
-	await meadow_go(m, at("exit"), 30.0)
+	await wait(1.2)
+	check(m.slime.body.count("coin") == 0, "the pay is gone: Brand took it")
+	check(await wait_until(func(): return m.slime.visible, 6.0) and m.gpos.x < 500.0, "back at the Pool")
+	await wait_until(func(): return m.heroes.state == "idle", 25.0)
+	await plane_go(m, "exit", 0, 30.0)
 	check(await wait_until(func(): return finished[0] == 0, 5.0), "home with 0 coins (%d)" % finished[0])
 	m.queue_free()
 	await wait(0.3)
 
 
 func coin_run() -> void:
-	print("throwing a coin")
+	print("day 1, throwing a coin")
 	var m: Node = await _meadow_with_pay()
 	var looted := [0]
 	m.heroes.looted.connect(func(n): looted[0] += n)
-	m.tap_world(Vector2(at("tree") + 150.0, -20))
-	check(await wait_until(func(): return m.heroes.state == "menu", 25.0), "spotted")
-	m.throw_top(m.slime.position + Vector2(400, -100))
-	check(await wait_until(func(): return looted[0] > 0, 6.0), "Brand went for the coin")
+	m.go_to(Vector2(2300, m.gpos.y))
+	check(await wait_until(func(): return m.heroes.state == "menu", 30.0), "spotted")
+	m.throw_top(m.gpos + Vector2(400, 0))
+	check(await wait_until(func(): return looted[0] > 0, 8.0), "Brand went for the coin")
 	check(m.slime.body.count("coin") == 2, "two coins left inside")
 	m.queue_free()

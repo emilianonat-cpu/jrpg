@@ -4,7 +4,7 @@
 		"language": "en"
 	},
 	"art": {
-		"pack": "linea_viva"
+		"pack": "prato_pixel"
 	},
 	"body": {
 		"_comment": "The slime's body. radius grows with sqrt(volume): bigger, never stronger.",
@@ -79,10 +79,11 @@
 		"respawn_seconds": 1.8,
 		"exit_reach": 40,
 		"first_talk_delay": 0.9,
-		"days": 2
+		"days": 3
 	},
 	"home": {
-		"give_interval": 0.45
+		"give_interval": 0.45,
+		"view_width": 1000
 	},
 	"prologue": {
 		"_comment": "The opening as Brand. Positions in world units (ground y = 0).",
@@ -134,21 +135,28 @@
 	},
 	"plane": {
 		"_comment": "The Meadow on a plane (scenes/plane_world.gd). tilt = how much of the ground you see from above (3/4). depth 0 = side line.",
-		"tilt": 0.55,
+		"tilt": 1.0,
 		"unlock_seconds": 2.2,
-		"visible_height": 820,
+		"visible_height": 1150,
 		"side_visible_factor": 0.95,
-		"side_lift": 170,
+		"side_lift": 320,
 		"plane_lift": 90,
 		"follow_speed": 6.0,
 		"stand_front": 55,
-		"grass_area_per_blade": 700,
-		"blade_scale": 0.42,
+		"grass_area_per_blade": 1100,
+		"blade_scale": 1.0,
 		"throw_arc": 140,
 		"spit_distance": 120,
 		"throw_distance": 520,
 		"heroes_zoom_out": 1.3,
-		"heroes_frame": 0.65
+		"heroes_frame": 0.65,
+		"sway_grass": 0.14,
+		"sway_tuft": 0.08,
+		"sway_tree": 0.03,
+		"wind_speed": 1.7,
+		"part_radius": 110,
+		"part_amount": 0.6,
+		"animal_flee": 160
 	},
 	"plane_heroes": {
 		"_comment": "The Heroes on the plane (scenes/plane_heroes.gd). Missing keys fall back to 'heroes'.",
@@ -158,6 +166,8 @@
 		"spot_range": 520,
 		"lose_range": 900,
 		"lunge_range": 330,
-		"loot_range": 700
+		"loot_range": 700,
+		"sleep_seconds": 6.0,
+		"spore_range": 280
 	}
 }

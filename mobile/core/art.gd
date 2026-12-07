@@ -147,6 +147,10 @@ func _merge_pack(pack: String) -> void:
 	if not manifest is Dictionary:
 		push_error("Art pack '%s' has no valid manifest.json" % pack)
 		return
+	# a pack can stand on another one: what it doesn't have comes from its base
+	var base := str(manifest.get("base", ""))
+	if base != "" and base != pack and base != FALLBACK_PACK:
+		_merge_pack(base)
 	for section in SECTIONS:
 		var items: Variant = manifest.get(section, {})
 		if not items is Dictionary:

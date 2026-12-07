@@ -1,0 +1,338 @@
+{
+ "base": "linea_viva",
+ "sprites": {
+  "ground": {
+   "file": "ground.png",
+   "filter": "nearest",
+   "scale": 5,
+   "repeat": true
+  },
+  "ground_side": {
+   "file": "ground_side.png",
+   "filter": "nearest",
+   "scale": 5,
+   "repeat": true
+  },
+  "hills": {
+   "file": "hills.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "pool": {
+   "file": "pool.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "tree_small": {
+   "file": "tree_small.png",
+   "filter": "nearest",
+   "scale": 13.0
+  },
+  "tree_pine": {
+   "file": "tree_pine.png",
+   "filter": "nearest",
+   "scale": 13.0
+  },
+  "tree_autumn": {
+   "file": "tree_autumn.png",
+   "filter": "nearest",
+   "scale": 13.0
+  },
+  "tree": {
+   "file": "tree.png",
+   "filter": "nearest",
+   "scale": 14.3
+  },
+  "tree_tall": {
+   "file": "tree_tall.png",
+   "filter": "nearest",
+   "scale": 13.0
+  },
+  "forest": {
+   "file": "forest.png",
+   "filter": "nearest",
+   "scale": 13.0
+  },
+  "tuft": {
+   "file": "tuft.png",
+   "filter": "nearest",
+   "scale": 6.5
+  },
+  "tuft_b": {
+   "file": "tuft_b.png",
+   "filter": "nearest",
+   "scale": 6.5
+  },
+  "tuft_dry": {
+   "file": "tuft_dry.png",
+   "filter": "nearest",
+   "scale": 6.5
+  },
+  "sprout_wild": {
+   "file": "sprout_wild.png",
+   "filter": "nearest",
+   "scale": 4.0
+  },
+  "plant": {
+   "file": "plant.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "sunflower": {
+   "file": "sunflower.png",
+   "filter": "nearest",
+   "scale": 5.5
+  },
+  "mushrooms": {
+   "file": "mushrooms.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "bush": {
+   "file": "bush.png",
+   "filter": "nearest",
+   "scale": 7.0
+  },
+  "berry_bush": {
+   "file": "berry_bush.png",
+   "filter": "nearest",
+   "scale": 6.5
+  },
+  "stump": {
+   "file": "stump.png",
+   "filter": "nearest",
+   "scale": 6.0
+  },
+  "flowers": {
+   "file": "flowers.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "grass_blade_0": {
+   "file": "grass_blade_0.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "grass_blade_1": {
+   "file": "grass_blade_1.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "grass_blade_2": {
+   "file": "grass_blade_2.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "grass_blade_3": {
+   "file": "grass_blade_3.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "grass_blade": {
+   "file": "grass_blade.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "grass_blade_light": {
+   "file": "grass_blade_light.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "board": {
+   "file": "board.png",
+   "filter": "nearest",
+   "scale": 9.5
+  },
+  "chest": {
+   "file": "chest.png",
+   "filter": "nearest",
+   "scale": 9.0
+  },
+  "pedestal": {
+   "file": "pedestal.png",
+   "filter": "nearest",
+   "scale": 8.0
+  },
+  "bed": {
+   "file": "bed.png",
+   "filter": "nearest",
+   "scale": 5.5
+  },
+  "sign_home": {
+   "file": "sign_home.png",
+   "filter": "nearest",
+   "scale": 9.5
+  },
+  "barrel": {
+   "file": "barrel.png",
+   "filter": "nearest",
+   "scale": 8.0
+  },
+  "well": {
+   "file": "well.png",
+   "filter": "nearest",
+   "scale": 10.0
+  },
+  "fence": {
+   "file": "fence.png",
+   "filter": "nearest",
+   "scale": 8.0
+  },
+  "sheep": {
+   "file": "sheep.png",
+   "filter": "nearest",
+   "scale": 7.5
+  },
+  "cow": {
+   "file": "cow.png",
+   "filter": "nearest",
+   "scale": 8.5
+  },
+  "chicken": {
+   "file": "chicken.png",
+   "filter": "nearest",
+   "scale": 5.5
+  },
+  "shadow": {
+   "file": "shadow.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "item_pot": {
+   "file": "item_pot.png",
+   "filter": "nearest",
+   "scale": 6.5
+  },
+  "item_shard": {
+   "file": "item_shard.png",
+   "filter": "nearest",
+   "scale": 5.5
+  },
+  "item_resin": {
+   "file": "item_resin.png",
+   "filter": "nearest",
+   "scale": 4.5
+  },
+  "item_coin": {
+   "file": "item_coin.png",
+   "filter": "nearest",
+   "scale": 4.0
+  },
+  "item_pebble": {
+   "file": "item_pebble.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "item_seed": {
+   "file": "item_seed.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "item_sprout": {
+   "file": "item_sprout.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "item_mud": {
+   "file": "item_mud.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "item_armor": {
+   "file": "item_armor.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "item_mushroom": {
+   "file": "item_mushroom.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "item_feather": {
+   "file": "item_feather.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "item_water": {
+   "file": "item_water.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "home_room": {
+   "file": "home_room.png",
+   "filter": "nearest",
+   "scale": 5
+  },
+  "emote_exclamation": {
+   "file": "emote_exclamation.png",
+   "filter": "nearest",
+   "scale": 4.5
+  },
+  "emote_question": {
+   "file": "emote_question.png",
+   "filter": "nearest",
+   "scale": 4.5
+  },
+  "emote_sleeps": {
+   "file": "emote_sleeps.png",
+   "filter": "nearest",
+   "scale": 4.5
+  },
+  "emote_heart": {
+   "file": "emote_heart.png",
+   "filter": "nearest",
+   "scale": 4.5
+  },
+  "emote_music": {
+   "file": "emote_music.png",
+   "filter": "nearest",
+   "scale": 4.5
+  },
+  "emote_drops": {
+   "file": "emote_drops.png",
+   "filter": "nearest",
+   "scale": 4.5
+  },
+  "emote_stars": {
+   "file": "emote_stars.png",
+   "filter": "nearest",
+   "scale": 4.5
+  },
+  "emote_swirl": {
+   "file": "emote_swirl.png",
+   "filter": "nearest",
+   "scale": 4.5
+  },
+  "emote_dots3": {
+   "file": "emote_dots3.png",
+   "filter": "nearest",
+   "scale": 4.5
+  },
+  "emote_laugh": {
+   "file": "emote_laugh.png",
+   "filter": "nearest",
+   "scale": 4.5
+  },
+  "emote_idea": {
+   "file": "emote_idea.png",
+   "filter": "nearest",
+   "scale": 4.5
+  },
+  "emote_anger": {
+   "file": "emote_anger.png",
+   "filter": "nearest",
+   "scale": 4.5
+  },
+  "emote_cash": {
+   "file": "emote_cash.png",
+   "filter": "nearest",
+   "scale": 4.5
+  }
+ },
+ "ui": {
+  "sky": {
+   "color": "#dff6f5"
+  }
+ },
+ "_comment": "Pixel Meadow made from Kenney's CC0 tiles (art/sources/kenney, see CREDITS.md). Built by tools/make_pixel_pack.py; missing ids come from the base pack."
+}

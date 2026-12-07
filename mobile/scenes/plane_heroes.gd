@@ -13,7 +13,7 @@ signal lost_target
 signal looted(coins: int)
 signal gone
 
-var state := "idle"        # walk, menu, loot, strike, pause, leave, idle
+var state := "idle"        # walk, menu, loot, strike, pause, leave, idle, sleep, ambush
 var world: Node2D          # a plane_world: slime, gpos, proj(), things, hidden_now(), absorb_hit()
 var menu: HeroMenu
 var g := Vector2.ZERO      # Brand on the plane
@@ -26,6 +26,8 @@ var _loot: Dictionary = {}
 var _met := false
 var _swinging := false
 var _step := 0.0
+var _ambush_at := Vector2.ZERO
+var _ambush_hit := Callable()
 
 
 func r(k: String) -> float:
@@ -94,11 +96,14 @@ func tick(dt: float) -> void:
 				_t = 0.0
 				menu.open("hero.spotted")
 				Art.play_sound("hero_sting")
+				_emote("brand", "exclamation")
 				spotted.emit()
 		"menu":
 			menu.set_cursor(int(_t / r("cursor_step")) % 2 * 2 if _t < r("decide_seconds") - 0.6 else 0)
 			if world.hidden_now():
 				menu.say("hero.lost")
+				_emote("brand", "question")
+				_emote("temp", "question", 0.25)
 				lost_target.emit()
 				_leave(r("lost_pause"))
 				return
@@ -112,6 +117,7 @@ func tick(dt: float) -> void:
 				state = "loot"
 				_t = 0.0
 				menu.say("hero.shiny")
+				_emote("temp", "cash")
 				return
 			if _t >= r("decide_seconds"):
 				state = "strike"
@@ -119,6 +125,31 @@ func tick(dt: float) -> void:
 				menu.set_cursor(0)
 				menu.say("hero.attacks")
 				_swing()
+		"ambush":
+			# another mob on their road (Gig): same menu, same blow
+			menu.set_cursor(0 if _t > r("decide_seconds") * 0.5 else 2)
+			if _t >= r("decide_seconds") and not _swinging and _ambush_hit.is_valid():
+				_swing(_ambush_at)
+			elif _swinging and _t >= r("decide_seconds") + r("strike_delay"):
+				_swinging = false
+				_ambush_hit.call()
+				_ambush_hit = Callable()
+				menu.say("hero.incident_other")
+				var tw := create_tween()
+				tw.tween_interval(r("after_pause"))
+				tw.tween_callback(func():
+					menu.close()
+					if state == "ambush":
+						state = "walk")
+		"sleep":
+			# the blue mushroom's spores: they sit down and doze; the slime walks off
+			if _t >= r("sleep_seconds"):
+				menu.say("hero.wakes")
+				for who in _party:
+					_emote(who, "question", randf() * 0.4)
+				_met = true
+				_leave(r("lost_pause"))
+				lost_target.emit()
 		"loot":
 			if not world.things.has(_loot):
 				state = "menu"
@@ -140,18 +171,59 @@ func tick(dt: float) -> void:
 						menu.say("hero.incident")
 				else:
 					menu.say("hero.miss")
+					_emote("mira", "dots3")
 				_leave(r("after_pause"))
 	_trail_update()
 	_draw(dt)
+
+
+## A blue mushroom landed at `at`: if the party is near, they all yawn and doze off.
+func spores(at: Vector2) -> bool:
+	if not state in ["walk", "menu", "loot"] or g.distance_to(at) > r("spore_range"):
+		return false
+	state = "sleep"
+	_t = 0.0
+	_met = true
+	if not menu.visible:
+		menu.open("hero.yawn")
+	else:
+		menu.say("hero.yawn")
+	Art.play_sound("squish")
+	var k := 0.0
+	for who in _party:
+		_emote(who, "sleeps", k, r("sleep_seconds") - k)
+		k += 0.35
+	return true
+
+
+func _emote(who: String, id: String, delay := 0.0, secs := 1.3) -> void:
+	if not world.has_method("emote_at") or not _party.has(who):
+		return
+	if delay <= 0.0:
+		world.emote_at(_party[who], id, secs)
+	else:
+		get_tree().create_timer(delay).timeout.connect(func(): world.emote_at(_party[who], id, secs))
 
 
 func _coins_near() -> Array:
 	return world.things.filter(func(t): return t.kind == "item" and str(t.get("id", "")) == "coin" and not t.has("fly") and t.g.distance_to(g) < r("loot_range"))
 
 
-func _swing() -> void:
+## Another mob on the road: they stop, open the menu and hit it. on_hit runs at the blow.
+func ambush(at: Vector2, on_hit: Callable) -> void:
+	state = "ambush"
+	_t = 0.0
+	_ambush_at = at
+	_ambush_hit = on_hit
+	menu.open("hero.spotted")
+	Art.play_sound("hero_sting")
+	_emote("brand", "exclamation")
+
+
+func _swing(to: Vector2 = Vector2.INF) -> void:
 	_swinging = true
-	var to: Vector2 = world.gpos
+	if to == Vector2.INF:
+		to = world.gpos
 	var d := to - g
 	var lunge := d.normalized() * minf(d.length() - 60.0, r("lunge_range") * 0.8)
 	var tw := create_tween()
@@ -199,7 +271,13 @@ func _draw(_dt: float) -> void:
 	match state:
 		"walk", "leave", "loot":
 			_set_anim("walk")
-		"menu", "pause":
+		"sleep":
+			_set_anim("idle")
+			for who in _party:
+				_party[who].rotation = sin(_t * 2.0 + who.length()) * 0.06
+		"menu", "pause", "ambush":
+			for who in _party:
+				_party[who].rotation = 0.0
 			if not _swinging and _anim != "slash" or (_anim == "slash" and state == "pause" and _t > 0.6):
 				_set_anim("idle")
 	var places := {"brand": g, "mira": _trail_at(r("gap")), "temp": _trail_at(r("gap") * 2.0)}
@@ -212,6 +290,7 @@ func _draw(_dt: float) -> void:
 		if absf(sp.position.x - prev.x) > 0.3:
 			sp.flip_h = sp.position.x > prev.x
 	# when they face the slime, turn toward it
-	if state in ["menu", "strike"]:
+	if state in ["menu", "strike", "ambush"]:
+		var face: Vector2 = _ambush_at if state == "ambush" else world.gpos
 		for who in _party:
-			_party[who].flip_h = world.gpos.x > g.x
+			_party[who].flip_h = face.x > g.x

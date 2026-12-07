@@ -1,10 +1,12 @@
 extends "res://scenes/plane_world.gd"
-## Day 2 (turno 2) on the plane. It starts like day 1, on the line. Novecento
+## A day in the Meadow on the plane engine. Day 1 stays on the line (side view).
+## Day 2 (turno 2) starts like day 1, on the line. Novecento
 ## tells Slayme to look down, at the ground: the line opens into the Meadow
 ## seen from above, four directions (the way the Heroes walk). The job doubles
 ## (a pot and a sprout), the pay doesn't. On the way home the Heroes do their
 ## round in four directions too.
-## Layout: data/meadow_d2.json. Lines: data/dialogue/meadow_d2.json.
+## Layout: data/meadow_dN.json ("opens": true = the line opens into the plane).
+## Lines: data/dialogue/meadow_dN.json.
 
 signal day_finished(coins: int)
 
@@ -15,6 +17,10 @@ var menu: HeroMenu
 var had_incident := false
 var hero_result := ""
 var _bell_rung := false
+var _rounds: Array = []    # when the Heroes come: [{when: [states], trigger_x, route, gig_to?}]
+var _round := 0
+var gig_state := ""        # day 3: "", "wandering", "warned", "ambushed", "hit"
+var _gig_to := Vector2.ZERO
 
 
 func _init() -> void:
@@ -22,6 +28,8 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	if Content.has_dict("meadow_d%d" % day):
+		layout_id = "meadow_d%d" % day
 	super._ready()
 	Music.play("music_meadow")
 	menu = HeroMenu.new()
@@ -33,6 +41,11 @@ func _ready() -> void:
 	heroes.lost_target.connect(func(): hero_result = "hidden")
 	heroes.looted.connect(func(n): floater(Content.text("fx.gold", {"n": n}), proj(heroes.g) + Vector2(0, -300)))
 	heroes.gone.connect(func(): if hero_result == "": hero_result = "passed")
+	landed.connect(func(t):
+		if str(t.get("id", "")) == "mushroom" and heroes.spores(t.g):
+			hero_result = "asleep"
+			remove_thing(t))
+	_rounds = layout.get("hero_rounds", [{"when": ["home"], "trigger_x": layout.get("heroes_trigger_x", 1300), "route": layout.get("heroes_route", [])}])
 	slime.pulse = 1.4
 	Art.play_sound("plip")
 	_morning()
@@ -42,11 +55,12 @@ func _morning() -> void:
 	busy = true
 	await get_tree().create_timer(Rules.num("story.first_talk_delay")).timeout
 	await talk("morning")
-	await talk("opening")
-	# the line opens: the Meadow seen from above
-	Art.play_sound("fanfare_small")
-	await set_mode("four")
-	await talk("after_open")
+	if layout.get("opens", false):
+		await talk("opening")
+		# the line opens: the Meadow seen from above
+		Art.play_sound("fanfare_small")
+		await set_mode("four")
+		await talk("after_open")
 	busy = false
 
 
@@ -63,14 +77,25 @@ func tick(dt: float) -> void:
 	heroes.tick(dt)
 	slime.scared = 1.0 if heroes.state in ["menu", "loot", "strike"] else 0.0
 	Music.play("music_meadow" if heroes.state in ["idle", "leave"] else "music_heroes")
-	var near := heroes.state in ["menu", "loot", "strike", "pause"]
+	var near := heroes.state in ["menu", "loot", "strike", "pause", "sleep"]
 	cam_bias = ((proj(heroes.g) - slime.position) * Rules.num("plane.heroes_frame")).limit_length(450.0) if near else Vector2.ZERO
 	cam_zoom_out = lerpf(cam_zoom_out, Rules.num("plane.heroes_zoom_out") if near else 1.0, minf(1.0, dt * 2.5))
-	if state == "home" and heroes.state == "idle" and hero_result == "" and not had_incident and gpos.x > float(layout.get("heroes_trigger_x", 1300)):
-		var pts: Array = []
-		for p in layout.get("heroes_route", []):
-			pts.append(Vector2(float(p[0]), float(p[1])))
-		heroes.start(pts)
+	if _round < _rounds.size() and heroes.state == "idle" and not busy and slime.visible:
+		var rd: Dictionary = _rounds[_round]
+		if state in rd.when and gpos.x > float(rd.trigger_x) and not (state == "home" and had_incident):
+			_round += 1
+			hero_result = ""
+			var pts: Array = []
+			for p in rd.route:
+				pts.append(Vector2(float(p[0]), float(p[1])))
+			heroes.start(pts)
+			if rd.has("gig_to") and gig_state == "":
+				gig_state = "wandering"
+				_gig_to = Vector2(float(rd.gig_to[0]), float(rd.gig_to[1]))
+				var gig := find("npc", "colleague")
+				if not gig.is_empty():
+					emote_at(gig.node, "music")
+	_update_gig(dt)
 	if state == "shift" or state == "morning":
 		if jobs_done() and not _bell_rung and not busy:
 			_shift_bell()
@@ -103,7 +128,10 @@ func _arrive(t: Dictionary) -> void:
 					else:
 						talk("mentor_after_pay")
 				"colleague":
-					talk("gig_after" if jobs_done() else "gig")
+					if day >= 3:
+						_talk_gig(t)
+					else:
+						talk("gig_after" if jobs_done() else "gig")
 				_:
 					talk("pool_mate")
 		"board":
@@ -184,6 +212,57 @@ func _on_struck() -> void:
 	busy = false
 
 
+# ---------------------------------------------------------------- Gig (day 3)
+
+## Talking to Gig before the Heroes reach him is the warning: he stays in the grass.
+func _talk_gig(t: Dictionary) -> void:
+	match gig_state:
+		"", "wandering":
+			await talk("gig")
+			gig_state = "warned"
+			var grass := find("grass")
+			if not grass.is_empty():
+				_gig_to = grass.rect.get_center()
+				t.walk = true
+		"warned":
+			talk("gig_after")
+		"hit":
+			talk("gig_after_hit")
+		_:
+			pass
+
+
+func _update_gig(dt: float) -> void:
+	if gig_state != "wandering" and gig_state != "warned":
+		return
+	var gig := find("npc", "colleague")
+	if gig.is_empty() or not gig.node.visible:
+		return
+	if gig_state == "warned" and not gig.get("walk", false):
+		return
+	var d: Vector2 = _gig_to - gig.g
+	if d.length() > 4.0:
+		gig.g += d.normalized() * minf(d.length(), Rules.num("story.gig_speed", 90.0) * dt)
+	elif gig_state == "warned":
+		gig.node.holding = true          # flat in the grass, like you taught him
+		gig.walk = false
+	if gig_state == "wandering" and heroes.state == "walk" and heroes.g.distance_to(gig.g) < Rules.num("plane_heroes.spot_range", 400.0) * 0.8:
+		gig_state = "ambushed"
+		heroes.ambush(gig.g, func(): _gig_hit(gig))
+
+
+func _gig_hit(gig: Dictionary) -> void:
+	Art.play_sound("pop")
+	floater(Content.text("fx.exp"), proj(gig.g) + Vector2(0, -200))
+	gig.node.visible = false
+	await get_tree().create_timer(Rules.num("story.respawn_seconds") + 2.0).timeout
+	var pool := find("pool")
+	gig.g = pool.g + Vector2(60, -90)
+	gig.node.visible = true
+	gig.node.pulse = 1.4
+	gig_state = "hit"
+
+
 func _finish() -> void:
 	if state == "done":
 		return
@@ -202,3 +281,14 @@ func debug_heroes() -> void:
 	busy = false
 	state = "home"
 	gpos = Vector2(1500, 620)
+
+
+## Screenshots: the Heroes asleep next to the slime.
+func debug_nap() -> void:
+	debug_heroes()
+	await get_tree().create_timer(1.0).timeout
+	set_mode("four", 0.1)
+	await get_tree().create_timer(1.5).timeout
+	heroes.start([Vector2(1800, 640), Vector2(1650, 640), Vector2(1650, 300)])
+	await get_tree().create_timer(1.2).timeout
+	heroes.spores(heroes.g)

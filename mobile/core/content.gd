@@ -70,6 +70,10 @@ func table(table_name: String) -> Variant:
 	return Hooks.filter("table:" + table_name, _tables[table_name], {"name": table_name})
 
 
+func has_dict(table_name: String) -> bool:
+	return FileAccess.file_exists(DATA_DIR + table_name + ".json")
+
+
 func dict(table_name: String) -> Dictionary:
 	return _dict(table(table_name))
 

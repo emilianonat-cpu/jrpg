@@ -27,18 +27,35 @@ func R(key: String) -> float:
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color.html(str(Art.entry("sky").get("color", "#f4efe3"))))
+	# the same side view as the Meadow on the line: hills behind, a row of trees, grass and earth
 	var hills := ArtSprite.make("hills", false, true)
+	var hk := hills.scale.x
 	hills.centered = false
-	hills.position = Vector2(-700, -420)
-	hills.scale = Vector2(1.4, 1.4)
+	hills.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	hills.region_enabled = true
+	hills.region_rect = Rect2(0, 0, 4000 / hk, hills.texture.get_height())
+	hills.position = Vector2(-2000, -hills.texture.get_height() * hk + 6.0)
+	hills.z_index = -10
 	add_child(hills)
+	if Art.has("forest"):
+		for i in range(-4, 5):
+			var f := ArtSprite.make("forest")
+			f.position = Vector2(i * Rules.num("prologue.forest_step", 420.0), 2.0)
+			f.modulate = Color.html(str(Rules.get_value("plane.backdrop_tint", "#a9c4b8")))
+			f.z_index = -9
+			add_child(f)
+	var side_id := "ground_side" if Art.has("ground_side") else "ground"
+	var sk := float(Art.entry(side_id).get("scale", 1.0))
 	var ground := Sprite2D.new()
-	ground.texture = Art.texture("ground")
+	ground.texture = Art.texture(side_id)
+	ground.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ground.centered = false
 	ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	ground.region_enabled = true
-	ground.region_rect = Rect2(0, 0, 3000, 1600)
-	ground.position = Vector2(-1500, 0)
+	ground.region_rect = Rect2(0, 0, 4000 / sk, 1600 / sk)
+	ground.scale = Vector2(sk, sk)
+	ground.position = Vector2(-2000, -2.0 * sk)
+	ground.z_index = -8
 	add_child(ground)
 	slime = Slime.new()
 	slime.size_scale = R("slime_scale")
