@@ -111,8 +111,8 @@ func _spring(dt: float) -> void:
 		var goal := position + _shape_point(i, n, r)
 		_vel[i] += (goal - _pts[i]) * k * dt - _vel[i] * d * dt
 		_pts[i] += _vel[i] * dt
-		if _pts[i].y > 0.0:
-			_pts[i].y = 0.0
+		if _pts[i].y > position.y:   # the ground is where the slime stands
+			_pts[i].y = position.y
 			_vel[i].y = 0.0
 
 

@@ -35,6 +35,26 @@
    "frames": 3,
    "fps": 8
   },
+  "item_water": {
+   "file": "item_water.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "item_mud": {
+   "file": "item_mud.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "item_sprout": {
+   "file": "item_sprout.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "item_armor": {
+   "file": "item_armor.png",
+   "frames": 3,
+   "fps": 8
+  },
   "wooden_sword": {
    "file": "wooden_sword.png",
    "frames": 3,
@@ -62,6 +82,11 @@
   },
   "pedestal": {
    "file": "pedestal.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "bed": {
+   "file": "bed.png",
    "frames": 3,
    "fps": 8
   },
@@ -127,6 +152,104 @@
   },
   "hero_sword": {
    "file": "hero_sword.png"
+  },
+  "brand_idle": {
+   "file": "brand_idle.png",
+   "frames": 2,
+   "fps": 3,
+   "still": true
+  },
+  "brand_walk": {
+   "file": "brand_walk.png",
+   "frames": 4,
+   "fps": 8,
+   "still": true
+  },
+  "brand_slash": {
+   "file": "brand_slash.png",
+   "frames": 3,
+   "fps": 10,
+   "still": true
+  },
+  "brand_win": {
+   "file": "brand_win.png",
+   "frames": 2,
+   "fps": 4,
+   "still": true
+  },
+  "mira_idle": {
+   "file": "mira_idle.png",
+   "frames": 2,
+   "fps": 3,
+   "still": true
+  },
+  "mira_walk": {
+   "file": "mira_walk.png",
+   "frames": 4,
+   "fps": 8,
+   "still": true
+  },
+  "mira_slash": {
+   "file": "mira_slash.png",
+   "frames": 3,
+   "fps": 10,
+   "still": true
+  },
+  "mira_win": {
+   "file": "mira_win.png",
+   "frames": 2,
+   "fps": 4,
+   "still": true
+  },
+  "temp_idle": {
+   "file": "temp_idle.png",
+   "frames": 2,
+   "fps": 3,
+   "still": true
+  },
+  "temp_walk": {
+   "file": "temp_walk.png",
+   "frames": 4,
+   "fps": 8,
+   "still": true
+  },
+  "temp_slash": {
+   "file": "temp_slash.png",
+   "frames": 3,
+   "fps": 10,
+   "still": true
+  },
+  "temp_win": {
+   "file": "temp_win.png",
+   "frames": 2,
+   "fps": 4,
+   "still": true
+  },
+  "tap_mark": {
+   "file": "tap_mark.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "slime_drop": {
+   "file": "slime_drop.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "slash_arc": {
+   "file": "slash_arc.png"
+  },
+  "tree_small": {
+   "file": "tree_small.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "tuft": {
+   "file": "tuft.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "shadow": {
+   "file": "shadow.png"
   }
  },
  "backgrounds": {},
@@ -168,7 +291,12 @@
    "bg": "#1a2a8a",
    "border": "#ffffff",
    "text": "#ffffff",
-   "size": 46
+   "size": 46,
+   "number": "#ffffff",
+   "number_size": 96
+  },
+  "flash": {
+   "color": "#ffffff"
   },
   "card": {
    "bg": "#2a2522",

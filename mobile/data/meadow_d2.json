@@ -1,0 +1,110 @@
+{
+	"_comment": "Day 2 (Turno 2): same Meadow, the job doubles (a pot AND a sprout), same pay. New: water from the Pool (tap it), seed + water = sprout, mud + pebble = a shell that takes one Hero blow. Two pool mates are Ricalchi now (still). Nobody says so.",
+	"width": 3200,
+	"start_x": 300,
+	"heroes_trigger_x": 1950,
+	"objects": [
+		{
+			"kind": "pool",
+			"x": 230,
+			"gives": "water"
+		},
+		{
+			"kind": "npc",
+			"id": "pool_mate",
+			"x": 60,
+			"slime": true,
+			"still": true
+		},
+		{
+			"kind": "npc",
+			"id": "pool_mate",
+			"x": 150,
+			"slime": true,
+			"still": true
+		},
+		{
+			"kind": "npc",
+			"id": "mentor",
+			"x": 430,
+			"art": "goblin"
+		},
+		{
+			"kind": "board",
+			"x": 580,
+			"art": "board"
+		},
+		{
+			"kind": "pay",
+			"x": 740,
+			"art": "chest"
+		},
+		{
+			"kind": "item",
+			"id": "seed",
+			"x": 880
+		},
+		{
+			"kind": "item",
+			"id": "mud",
+			"x": 1000
+		},
+		{
+			"kind": "item",
+			"id": "pebble",
+			"x": 1110
+		},
+		{
+			"kind": "npc",
+			"id": "colleague",
+			"x": 1230,
+			"slime": true
+		},
+		{
+			"kind": "item",
+			"id": "shard",
+			"x": 1340
+		},
+		{
+			"kind": "item",
+			"id": "shard",
+			"x": 1440
+		},
+		{
+			"kind": "pedestal",
+			"x": 1560,
+			"accepts": "sprout",
+			"art": "bed",
+			"place_y": 30
+		},
+		{
+			"kind": "pedestal",
+			"x": 1700,
+			"accepts": "pot"
+		},
+		{
+			"kind": "grass",
+			"from": 1850,
+			"to": 2350
+		},
+		{
+			"kind": "item",
+			"id": "shard",
+			"x": 2080
+		},
+		{
+			"kind": "tree",
+			"x": 2550
+		},
+		{
+			"kind": "item",
+			"id": "resin",
+			"x": 2610
+		},
+		{
+			"kind": "exit",
+			"x": 3100,
+			"art": "sign_home"
+		}
+	]
+}

@@ -12,6 +12,7 @@ judged now; Emiliano's hand drawings replace them id by id later.
 Run from the mobile/ folder:  python3 tools/make_g1_art.py
 """
 import json, math, os, random, shutil
+import hero_figures as HF
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -87,6 +88,21 @@ def items():
         p.poly([(30, 106), (12, 70), (24, 30), (30, 12), (60, 12), (66, 30), (78, 70), (60, 106)], (217, 140, 95, 255))
         p.line([(34, 40), (46, 58), (40, 74), (56, 92)], (242, 201, 76, 255), 4)
     strip("item_pot", 90, 110, pot)
+    strip("item_water", 34, 40, lambda p, w, h: (p.poly([(17, 3), (29, 24), (24, 36), (10, 36), (5, 24)], (95, 182, 232, 220)), p.line([(12, 22), (13, 30)], (230, 245, 255, 255), 2)))
+    strip("item_mud", 52, 34, lambda p, w, h: (p.poly([(4, 30), (8, 12), (22, 5), (40, 8), (48, 28)], (110, 82, 56, 255)), p.oval(30, 16, 4, 3, (140, 108, 76, 255), None)))
+
+    def sprout(p, w, h):
+        p.line([(w / 2, h - 4), (w / 2 + 2, 16)], (95, 143, 69, 255), 4)
+        p.poly([(w / 2, 26), (6, 10), (14, 30)], (122, 168, 87, 255), INK, 2)
+        p.poly([(w / 2 + 2, 20), (w - 6, 4), (w - 12, 26)], (122, 168, 87, 255), INK, 2)
+        p.oval(w / 2, h - 10, 12, 7, (107, 74, 44, 255), INK, 2)
+    strip("item_sprout", 50, 70, sprout)
+
+    def armor(p, w, h):  # a pebble caked in mud: a shell
+        p.poly([(6, h - 6), (8, 22), (26, 6), (52, 8), (66, 26), (64, h - 6)], (110, 82, 56, 255))
+        p.line([(22, 20), (30, 34), (24, 46)], (80, 60, 40, 255), 2)
+        p.line([(46, 18), (42, 32)], (80, 60, 40, 255), 2)
+    strip("item_armor", 72, 60, armor)
 
     def sword(p, w, h):  # Bit's wooden sword
         p.poly([(10, h - 4), (16, h - 30), (22, h - 26), (16, h - 4)], (150, 98, 58, 255), INK, 2)
@@ -122,6 +138,14 @@ def world():
         p.poly([(8, h - 2), (22, 20), (98, 20), (112, h - 2)], (201, 191, 168, 255))
         p.poly([(14, 22), (14, 8), (106, 8), (106, 22)], (180, 170, 150, 255))
     strip("pedestal", 120, 112, pedestal)
+
+    def bed(p, w, h):  # a bed of soil with a little stake
+        p.poly([(4, h - 4), (12, h - 26), (w - 12, h - 26), (w - 4, h - 4)], (107, 74, 44, 255))
+        for x in (30, 60, 90):
+            p.line([(x, h - 22), (x + 8, h - 14)], (80, 55, 34, 255), 2)
+        p.line([(w - 20, h - 24), (w - 20, h - 70)], (150, 110, 70, 255), 4)
+        p.poly([(w - 36, h - 70), (w - 4, h - 70), (w - 4, h - 52), (w - 36, h - 52)], (240, 226, 190, 255), INK, 2)
+    strip("bed", 140, 80, bed)
 
     def chest(p, w, h):
         p.poly([(6, h - 2), (6, 40), (144, 40), (144, h - 2)], (150, 98, 58, 255))
@@ -195,6 +219,28 @@ def world():
     strip("home_room", 1200, 900, home, section="sprites")
 
 
+def extras():
+    # where a touch asked to go: a quick ink ring on the ground
+    strip("tap_mark", 90, 34, lambda p, w, h: p.oval(45, 17, 40, 13, None, INK, 3))
+    # what's left of a slime after 999 damage
+    strip("slime_drop", 30, 26, lambda p, w, h: p.poly([(15, 3), (25, 16), (21, 23), (9, 23), (5, 16)], (95, 182, 232, 230)))
+
+    def slash(p, w, h):  # Brand's swing: a clean white stroke (Heroes' line, no boil)
+        pts = [(w * 0.5 + math.cos(a) * w * 0.42, h * 0.55 + math.sin(a) * h * 0.45) for a in [math.radians(x) for x in range(-150, 31, 10)]]
+        inner = [(w * 0.5 + math.cos(a) * w * 0.34, h * 0.55 + math.sin(a) * h * 0.33) for a in [math.radians(x) for x in range(30, -151, -10)]]
+        p.poly(pts + inner, (255, 255, 255, 235), INK, 3)
+    strip("slash_arc", 240, 220, slash, still=True)
+
+    # for the plane (top-down test): a small tree, a tuft, a shadow
+    def tree_small(p, w, h):
+        p.poly([(w / 2 - 12, h - 4), (w / 2 - 9, h - 80), (w / 2 + 9, h - 80), (w / 2 + 12, h - 4)], (120, 86, 58, 255))
+        p.oval(w / 2, h - 140, 80, 70, (95, 143, 69, 255))
+        p.oval(w / 2 - 28, h - 160, 30, 26, (122, 168, 87, 255), None)
+    strip("tree_small", 180, 240, tree_small)
+    strip("tuft", 40, 28, lambda p, w, h: (p.line([(10, 26), (6, 6)], (95, 143, 69, 255), 3), p.line([(20, 26), (21, 2)], (95, 143, 69, 255), 3), p.line([(30, 26), (35, 8)], (95, 143, 69, 255), 3)))
+    strip("shadow", 100, 30, lambda p, w, h: p.oval(50, 15, 46, 12, (42, 37, 34, 60), None), still=True)
+
+
 def mobs():
     """Novecento, the goblin: older, a foreman's cap, big ears. Drawn plain on purpose."""
     SKIN, CAP, SHIRT = (150, 168, 120, 255), (90, 110, 150, 255), (190, 170, 130, 255)
@@ -215,6 +261,28 @@ def mobs():
         p.poly([(104, h - 164), (134, h - 160), (106, h - 156)], CAP, INK, 2)
         p.line([(60, h - 96), (80, h - 97)], INK, 2)                                          # mouth
     strip("goblin", 140, 230, goblin)
+
+
+def anim(name, w, h, spec, poses, fps, **extra):
+    """A Hero's animation: several poses, clean line (no boil)."""
+    n = len(poses)
+    sheet = Image.new("RGBA", (w * n, h), (0, 0, 0, 0))
+    for f, pose in enumerate(poses):
+        img = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
+        HF.figure(Pen(ImageDraw.Draw(img), f, True), w, h, spec, pose)
+        sheet.paste(img.resize((w, h), Image.LANCZOS), (w * f, 0))
+    sheet.save(os.path.join(OUT, name + ".png"))
+    e = {"file": name + ".png", "frames": n, "fps": fps, "still": True}
+    e.update(extra)
+    manifest["sprites"][name] = e
+
+
+def hero_bodies():
+    """Brand, Mira and Temp in full: the prologue and the top-down test."""
+    fps = {"idle": 3, "walk": 8, "slash": 10, "win": 4}
+    for who, spec in (("brand", HF.BRAND), ("mira", HF.MIRA), ("temp", HF.TEMP)):
+        for pose, frames in HF.POSES.items():
+            anim("%s_%s" % (who, pose), 360, 380, spec, [dict(f, dx=40) for f in frames], fps[pose])
 
 
 def heroes():
@@ -241,7 +309,7 @@ def heroes():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    items(); world(); mobs(); heroes()
+    items(); world(); mobs(); heroes(); hero_bodies(); extras()
     for f in ("atkinson-hyperlegible.woff", "atkinson-hyperlegible-OFL.txt"):
         shutil.copy(os.path.join(PLACEHOLDER, f), OUT)
     fonts = os.path.join(HERE, "..", "..", "art", "sources", "fonts")
@@ -255,7 +323,8 @@ def main():
             "float_text": {"color": "#2a2522", "outline": "#f4efe3", "size": 34},
             "bubble": {"bg": "#fffdf6", "border": "#2a2522", "text": "#2a2522", "size": 30, "radius": 18},
             "bubble_slime": {"bg": "#fffdf6", "border": "#2a2522", "text": "#1f3f8f", "size": 34, "radius": 18},
-            "hero_menu": {"bg": "#1a2a8a", "border": "#ffffff", "text": "#ffffff", "size": 46},
+            "hero_menu": {"bg": "#1a2a8a", "border": "#ffffff", "text": "#ffffff", "size": 46, "number": "#ffffff", "number_size": 96},
+            "flash": {"color": "#ffffff"},
             "card": {"bg": "#2a2522", "text": "#f4efe3", "size": 40},
         },
         "fonts": {"main": {"file": "atkinson-hyperlegible.woff"}, "slime": {"file": "patrick-hand.woff"}, "heroes": {"file": "vt323.woff"}},

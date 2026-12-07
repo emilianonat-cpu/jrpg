@@ -1,15 +1,20 @@
 extends Node
-## The vertical slice, in order: prologue (as Brand) -> the Meadow -> home -> end card.
+## The vertical slice, in order: prologue (as Brand) -> the Meadow -> home, for
+## story.days days (turni) -> end card.
 ## A black fade between scenes.
 
 const PROLOGUE := preload("res://scenes/prologue.gd")
 const MEADOW := preload("res://scenes/meadow.gd")
 const HOME := preload("res://scenes/home.gd")
 const END := preload("res://scenes/end_card.gd")
+const DIMENSIONS := preload("res://scenes/dimensions.gd")
 
 var current: Node
 var fade: ColorRect
 var coins_home := 0
+var day := 1
+## The test build opens on a small menu (the slice, or the dimensions test).
+var start_menu := true
 
 
 func _ready() -> void:
@@ -21,7 +26,54 @@ func _ready() -> void:
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(fade)
-	go_prologue()
+	if start_menu:
+		go_start()
+	else:
+		go_prologue()
+
+
+func go_start() -> void:
+	var c := CanvasLayer.new()
+	var bg := ColorRect.new()
+	bg.color = Color.html(str(Art.entry("sky").get("color", "#f4efe3")))
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.add_child(bg)
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_CENTER)
+	box.offset_left = -280
+	box.offset_right = 280
+	box.offset_top = -260
+	box.offset_bottom = 260
+	box.add_theme_constant_override("separation", 28)
+	c.add_child(box)
+	var t := Label.new()
+	t.text = Content.text("start.title")
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var f := Art.font("slime")
+	if f:
+		t.add_theme_font_override("font", f)
+	t.add_theme_font_size_override("font_size", 56)
+	t.add_theme_color_override("font_color", Color.html("#2a2522"))
+	box.add_child(t)
+	for pair in [["start.slice", go_prologue], ["start.dimensions", go_dimensions]]:
+		var b := Button.new()
+		b.text = Content.text(pair[0])
+		b.custom_minimum_size = Vector2(0, 110)
+		b.add_theme_font_size_override("font_size", 40)
+		var go: Callable = pair[1]
+		b.pressed.connect(func():
+			await _out()
+			go.call())
+		box.add_child(b)
+	_swap(c)
+
+
+func go_dimensions() -> void:
+	var d := DIMENSIONS.new()
+	d.leave.connect(func():
+		await _out()
+		go_start())
+	_swap(d)
 
 
 func _swap(n: Node) -> void:
@@ -49,6 +101,7 @@ func go_prologue() -> void:
 
 func go_meadow() -> void:
 	var m := MEADOW.new()
+	m.day = day
 	m.day_finished.connect(func(coins):
 		coins_home = coins
 		await _out()
@@ -59,10 +112,15 @@ func go_meadow() -> void:
 func go_home() -> void:
 	var h := HOME.new()
 	h.coins = coins_home
+	h.day = day
 	h.finished.connect(func():
 		await get_tree().create_timer(1.0).timeout
 		await _out()
-		go_end())
+		if day < Rules.integer("story.days", 1):
+			day += 1
+			go_meadow()
+		else:
+			go_end())
 	_swap(h)
 
 

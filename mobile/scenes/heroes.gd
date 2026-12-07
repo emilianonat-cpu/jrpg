@@ -116,8 +116,11 @@ func tick(dt: float) -> void:
 			if _t >= r("strike_delay") and _sword.visible:
 				var near := absf(s.position.x - position.x) < r("lunge_range")
 				if near and not meadow.slime_hidden():
-					struck.emit()
-					menu.say("hero.incident")
+					if meadow.has_method("absorb_hit") and meadow.absorb_hit():
+						menu.say("hero.clang")
+					else:
+						struck.emit()
+						menu.say("hero.incident")
 				else:
 					menu.say("hero.miss")
 				_leave(r("after_pause"))

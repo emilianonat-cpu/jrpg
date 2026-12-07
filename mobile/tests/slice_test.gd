@@ -37,9 +37,9 @@ func _ready() -> void:
 
 
 # positions come from data/meadow.json, so moving things there doesn't break the test
-func at(kind: String, n: int = 0) -> float:
+func at(kind: String, n: int = 0, file := "meadow") -> float:
 	var found := 0
-	for o in Content.dict("meadow").get("objects", []):
+	for o in Content.dict(file).get("objects", []):
 		if o.get("kind") == kind or o.get("id") == kind:
 			if found == n:
 				return float(o.get("x", (float(o.get("from", 0)) + float(o.get("to", 0))) * 0.5))
@@ -56,11 +56,12 @@ func meadow_go(m: Node, x: float, secs: float = 12.0) -> void:
 func full_run() -> void:
 	print("full slice, hiding")
 	var main: Node = load("res://scenes/main.tscn").instantiate()
+	main.start_menu = false
 	add_child(main)
 	await wait(0.5)
 	check(main.current.has_method("choose_attack"), "starts with the prologue")
 	main.current.choose_attack()
-	check(await wait_until(func(): return main.current.has_method("slime_hidden"), 15.0), "prologue ends on the Meadow")
+	check(await wait_until(func(): return main.current.has_method("slime_hidden"), 30.0), "prologue ends on the Meadow")
 	var m: Node = main.current
 	m.dialogue.auto_seconds = 0.2
 	await wait_until(func(): return not m.dialogue.active and m.state == "morning", 10.0)
@@ -91,9 +92,46 @@ func full_run() -> void:
 	h.give_pay()
 	check(await wait_until(func(): return h._phase == "done", 20.0), "Ada counted, Bit played")
 	check(h.given == 3, "gave 3 coins")
-	check(await wait_until(func(): return main.current is CanvasLayer, 10.0), "end card")
+	await day_two(main)
+	check(await wait_until(func(): return main.current is CanvasLayer, 20.0), "end card")
 	main.queue_free()
 	await wait(0.3)
+
+
+func day_two(main: Node) -> void:
+	print("day 2: sprout, mud shell, same pay")
+	check(await wait_until(func(): return main.current.has_method("slime_hidden"), 15.0) and main.current.day == 2, "day 2 on the Meadow")
+	var m: Node = main.current
+	var f := "meadow_d2"
+	m.dialogue.auto_seconds = 0.2
+	await wait(1.5)
+	await wait_until(func(): return not m.dialogue.active, 10.0)
+	await meadow_go(m, at("seed", 0, f))
+	await meadow_go(m, at("pool", 0, f))
+	check(await wait_until(func(): return m.slime.body.count("sprout") == 1, 4.0), "seed + water from the Pool = sprout")
+	await meadow_go(m, at("mud", 0, f))
+	await meadow_go(m, at("pebble", 0, f))
+	check(await wait_until(func(): return m.slime.body.count("armor") == 1, 4.0), "mud + pebble = shell")
+	for i in 2:
+		await meadow_go(m, at("shard", i, f))
+	await meadow_go(m, at("pedestal", 0, f))
+	await meadow_go(m, at("shard", 2, f), 20.0)
+	await meadow_go(m, at("resin", 0, f))
+	await wait(2.0)
+	await meadow_go(m, at("pedestal", 1, f), 20.0)
+	check(m.pedestal_full(), "pot and sprout both placed: %s" % [m.slime.body.contents])
+	check(await wait_until(func(): return m.state == "shift" and not m.dialogue.active, 15.0), "day 2 bell")
+	await meadow_go(m, at("pay", 0, f), 20.0)
+	check(m.slime.body.count("coin") == 3, "same pay: 3 coins")
+	m.tap_world(Vector2(at("exit", 0, f), -20))
+	check(await wait_until(func(): return m.hero_result != "", 40.0), "the Heroes on the way home")
+	check(m.hero_result == "armored" and not m.had_incident, "the shell took the blow (%s)" % m.hero_result)
+	await meadow_go(m, at("exit", 0, f), 30.0)
+	check(await wait_until(func(): return main.current.has_method("give_pay"), 10.0) and main.current.coins == 3, "home on day 2 with 3 coins")
+	var h: Node = main.current
+	h.dialogue.auto_seconds = 0.2
+	await wait_until(func(): return h._phase == "give", 15.0)
+	h.give_pay()
 
 
 func _meadow_with_pay() -> Node:

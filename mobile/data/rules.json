@@ -74,9 +74,47 @@
 		"wage_coins": 3,
 		"respawn_seconds": 1.8,
 		"exit_reach": 40,
-		"first_talk_delay": 0.9
+		"first_talk_delay": 0.9,
+		"days": 2
 	},
 	"home": {
 		"give_interval": 0.45
+	},
+	"prologue": {
+		"_comment": "The opening as Brand. Positions in world units (ground y = 0).",
+		"visible_height": 900,
+		"cam_y": -200,
+		"slime_x": -190,
+		"slime_scale": 0.9,
+		"hop": 40,
+		"hero_scale": 1.0,
+		"enter_x": 620,
+		"battle_x": -20,
+		"gap": 95,
+		"exit_x": 900,
+		"walk_in_seconds": 1.8,
+		"walk_out_seconds": 2.2,
+		"dash_seconds": 0.35,
+		"strike_reach": 150,
+		"win_seconds": 1.4,
+		"shake": 18,
+		"damage": 999,
+		"drops": 9,
+		"coins": 2
+	},
+	"dimensions": {
+		"_comment": "Test scene 'dimensions'. depth 0 = side view (one line), 1 = full plane. tilt = how much the plane is seen from above (3/4 view). iso uses 2:1 diamonds.",
+		"start_mode": "line",
+		"unlock_seconds": 1.6,
+		"tilt": 0.55,
+		"iso_x": 0.72,
+		"iso_y": 0.36,
+		"visible_height": 1250,
+		"follow_speed": 6.0,
+		"stick_deadzone": 26,
+		"reach": 40,
+		"hero_speed": 110,
+		"sprite_scale": 0.7,
+		"hero_scale": 0.62
 	}
 }

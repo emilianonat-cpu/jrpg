@@ -6,6 +6,8 @@ extends Node2D
 signal finished
 
 var coins := 0
+## Which evening: a sequence "<name>_d<day>" in dialogue/home.json wins over "<name>".
+var day := 1
 var slime: Slime
 var ada: Slime
 var bit: Slime
@@ -90,7 +92,7 @@ func _process(dt: float) -> void:
 
 func _run() -> void:
 	await get_tree().create_timer(1.6).timeout
-	await dialogue.play("home", "arrive")
+	await dialogue.play("home", _seq("arrive"))
 	if coins > 0:
 		_phase = "give"
 		help.visible = true
@@ -129,13 +131,18 @@ func give_pay() -> void:
 
 func _after_pay() -> void:
 	_phase = "talk"
-	await dialogue.play("home", "count_%d" % clampi(given, 0, 3))
-	await dialogue.play("home", "kid")
+	await dialogue.play("home", _seq("count_%d" % clampi(given, 0, 3)))
+	await dialogue.play("home", _seq("kid"))
 	var hit := create_tween()
 	hit.tween_property(bit, "rotation", -0.4, 0.12)
 	hit.tween_property(bit, "rotation", 0.0, 0.2)
 	Art.play_sound("fanfare_small")
 	await get_tree().create_timer(0.6).timeout
-	await dialogue.play("home", "night")
+	await dialogue.play("home", _seq("night"))
 	_phase = "done"
 	finished.emit()
+
+
+func _seq(name: String) -> String:
+	var dn := "%s_d%d" % [name, day]
+	return dn if Content.has_dialogue("home", dn) else name

@@ -11,6 +11,9 @@ extends "res://scenes/toy.gd"
 
 signal day_finished(coins: int)
 
+## Which day (turno). Day 1 is data/meadow.json, day N is data/meadow_dN.json
+## with dialogue/meadow_dN.json. Set before adding the node.
+var day := 1
 var state := "morning"
 var heroes: HeroParty
 var menu: HeroMenu
@@ -22,11 +25,12 @@ var _busy := false
 
 func _init() -> void:
 	world_id = "meadow"
-	usable_kinds = ["item", "pedestal", "npc", "board", "pay", "exit"]
+	usable_kinds = ["item", "pedestal", "npc", "board", "pay", "exit", "pool"]
 	show_help = false
 
 
 func _ready() -> void:
+	world_id = "meadow" if day <= 1 else "meadow_d%d" % day
 	dialogue = Dialogue.new()
 	add_child(dialogue)
 	super._ready()
@@ -55,7 +59,7 @@ func _start_morning() -> void:
 
 func talk(seq: String, args: Dictionary = {}) -> void:
 	slime.stop()
-	await dialogue.play("meadow", seq, args)
+	await dialogue.play(world_id, seq, args)
 
 
 func _build_extra(d: Dictionary) -> void:
@@ -97,7 +101,7 @@ func tick(dt: float) -> void:
 	if heroes:
 		heroes.tick(dt)
 		slime.scared = 1.0 if heroes.state in ["menu", "loot", "strike"] else 0.0
-	if state == "home" and heroes.state == "idle" and hero_result == "" and slime.position.x > Rules.num("heroes.trigger_x") and not had_incident:
+	if state == "home" and heroes.state == "idle" and hero_result == "" and slime.position.x > float(world.get("heroes_trigger_x", Rules.num("heroes.trigger_x"))) and not had_incident:
 		heroes.start(slime.position.x + Rules.num("heroes.start_offset"))
 	if state == "home" and heroes.state == "idle" and hero_result != "" and not _busy:
 		var ex := _obj("exit")
@@ -124,6 +128,15 @@ func _arrived_extra(o: Dictionary) -> void:
 					talk("pool_mate")
 		"board":
 			talk("board")
+		"pool":
+			# some days the Pool is also a tap: you drink
+			if o.has("gives") and state != "done":
+				if slime.body.absorb(str(o.gives)):
+					slime.pulse = 1.0
+					Art.play_sound("gulp")
+					_float(Content.text("fx.drank"), slime.position + Vector2(0, -slime.body.radius() * 2.4))
+				else:
+					_bump(Content.text("fx.too_full"))
 		"pay":
 			if state == "shift" and not o.paid:
 				o.paid = true
@@ -204,6 +217,19 @@ func _finish() -> void:
 
 
 # ------------------------------------------------------------ asked by the Heroes
+
+## A blow lands. A mud shell takes it instead of you: true = no incident.
+func absorb_hit() -> bool:
+	for id in slime.body.contents:
+		if "armor" in slime.body.items.get(id, {}).get("tags", []):
+			slime.body.remove(id)
+			Art.play_sound("bump")
+			slime.pulse = 1.5
+			_float(Content.text("fx.armor_broke"), slime.position + Vector2(0, -slime.body.radius() * 2.6))
+			hero_result = "armored"
+			return true
+	return false
+
 
 func slime_hidden() -> bool:
 	return slime.in_hiding

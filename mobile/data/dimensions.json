@@ -1,0 +1,23 @@
+{
+	"_comment": "Test: the Meadow on a plane, for the top-down / isometric / 'dimensions you unlock' test. gx, gy in plane units (gy grows toward the viewer). kinds: item (swallow), prop (just art), hero (walks a loop in 4 directions), pool.",
+	"size": [1600, 1200],
+	"start": [380, 640],
+	"objects": [
+		{"kind": "pool", "gx": 300, "gy": 640},
+		{"kind": "prop", "art": "tree_small", "gx": 160, "gy": 260},
+		{"kind": "prop", "art": "tree_small", "gx": 620, "gy": 180},
+		{"kind": "prop", "art": "tree_small", "gx": 1300, "gy": 300},
+		{"kind": "prop", "art": "tree_small", "gx": 1460, "gy": 900},
+		{"kind": "prop", "art": "tree_small", "gx": 240, "gy": 1040},
+		{"kind": "prop", "art": "goblin", "gx": 520, "gy": 560},
+		{"kind": "prop", "art": "board", "gx": 760, "gy": 420},
+		{"kind": "prop", "art": "pedestal", "gx": 1100, "gy": 640},
+		{"kind": "item", "id": "shard", "gx": 900, "gy": 640},
+		{"kind": "item", "id": "shard", "gx": 860, "gy": 900},
+		{"kind": "item", "id": "shard", "gx": 1180, "gy": 980},
+		{"kind": "item", "id": "resin", "gx": 1040, "gy": 300},
+		{"kind": "item", "id": "feather", "gx": 600, "gy": 900},
+		{"kind": "tuft", "count": 70},
+		{"kind": "hero", "who": "brand", "loop": [[700, 1100], [1450, 1100], [1450, 520], [700, 520]]}
+	]
+}

@@ -34,6 +34,8 @@ var aim_line: Line2D
 var font: Font
 var now := 0.0
 var _press: Dictionary = {}
+var _marker: ArtSprite
+var _marker_tw: Tween
 var _was_hidden := false
 
 
@@ -135,7 +137,7 @@ func _build_objects() -> void:
 				d.node = _sprite(str(_item_def(d.id).get("art", "missing")), Vector2(x, 0), 1)
 				d.vel = Vector2.ZERO
 			"pedestal":
-				d.node = _sprite("pedestal", Vector2(x, 0), 0)
+				d.node = _sprite(str(d.get("art", "pedestal")), Vector2(x, 0), 0)
 				d.full = false
 			"chest":
 				d.node = _sprite("chest", Vector2(x, 0), 0)
@@ -220,7 +222,7 @@ func tick(dt: float) -> void:
 			if not slime.holding:
 				Art.play_sound("squish")
 			slime.holding = true
-		elif not _press.on_slime and not _press.looked and held > Rules.num("input.look_seconds"):
+		elif not _press.on_slime and not _press.looked and not _press.steer and held > Rules.num("input.look_seconds"):
 			_press.looked = true
 			_look(_press.world)
 	slime.tick(dt, _blocker)
@@ -319,7 +321,8 @@ func _update_camera(dt: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if dialogue and dialogue.active:
-		if event is InputEventScreenTouch and not event.pressed:
+		# advance on the touch itself, not on the release: it feels quicker
+		if event is InputEventScreenTouch and event.pressed:
 			dialogue.advance()
 		return
 	if event is InputEventScreenTouch:
@@ -330,11 +333,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			release_at(wp)
 	elif event is InputEventScreenDrag and not _press.is_empty():
 		var wp := _to_world(event.position)
-		if _press.on_slime and event.position.distance_to(_press.screen) > Rules.num("input.drag_pixels"):
-			_press.drag = true
-			slime.holding = false
-		if _press.drag:
-			aim_line.points = PackedVector2Array([slime.position + Vector2(0, -slime.body.radius()), wp])
+		var moved: bool = event.position.distance_to(_press.screen) > Rules.num("input.drag_pixels")
+		if _press.on_slime:
+			if moved:
+				_press.drag = true
+				slime.holding = false
+			if _press.drag:
+				aim_line.points = PackedVector2Array([slime.position + Vector2(0, -slime.body.radius()), wp])
+		elif moved or _press.steer:
+			# finger held on the world: the slime follows it
+			_press.steer = true
+			_press.world = wp
+			slime.move_to(wp.x)
+			_mark(wp.x)
 
 
 func _to_world(screen: Vector2) -> Vector2:
@@ -351,7 +362,12 @@ func press_at(wp: Vector2, screen: Vector2 = Vector2.ZERO) -> void:
 		var tw := create_tween()
 		tw.tween_property(help, "modulate:a", 0.0, 0.6)
 		tw.tween_callback(func(): help.visible = false)
-	_press = {"world": wp, "screen": screen, "t": now, "on_slime": _on_slime(wp), "drag": false, "looked": false}
+	_press = {"world": wp, "screen": screen, "t": now, "on_slime": _on_slime(wp), "drag": false,
+		"looked": false, "steer": false}
+	if not _press.on_slime:
+		# answer the touch at once: start sliding there, decide what it meant on release
+		slime.move_to(wp.x)
+		_mark(wp.x)
 
 
 func release_at(wp: Vector2) -> void:
@@ -367,8 +383,31 @@ func release_at(wp: Vector2) -> void:
 	elif p.on_slime:
 		if held < Rules.num("input.hold_seconds"):
 			spit()
-	elif not p.looked:
+	elif p.steer:
+		# let go after steering: if there is something right there, use it
+		var o := _pick(p.world, true)
+		if not o.is_empty() and absf(float(o.x) - p.world.x) < Rules.num("input.tap_radius") * 0.6:
+			slime.move_to(float(o.x), o)
+	else:
 		tap_world(p.world)
+
+
+## A little ink ring where the finger asked to go: the touch was heard.
+func _mark(x: float) -> void:
+	if _marker == null:
+		_marker = ArtSprite.make("tap_mark", false)
+		if _marker == null:
+			return
+		_marker.z_index = 19
+		add_child(_marker)
+	_marker.position = Vector2(x, 0)
+	_marker.modulate.a = 1.0
+	_marker.scale = Vector2.ONE * 0.6
+	if _marker_tw:
+		_marker_tw.kill()
+	_marker_tw = create_tween()
+	_marker_tw.tween_property(_marker, "scale", Vector2.ONE, 0.18)
+	_marker_tw.parallel().tween_property(_marker, "modulate:a", 0.0, 0.5).set_delay(0.25)
 
 
 ## A tap on the world (not on the slime): go to the nearest thing, or to the spot.
@@ -465,7 +504,7 @@ func _on_arrived(o: Dictionary) -> void:
 		"pedestal":
 			if not o.full and slime.body.remove(str(o.accepts)):
 				o.full = true
-				_sprite(str(_item_def(o.accepts).get("art", "missing")), Vector2(float(o.x), -100), 1)
+				_sprite(str(_item_def(o.accepts).get("art", "missing")), Vector2(float(o.x), -float(o.get("place_y", 100))), 1)
 				Art.play_sound("ding")
 				slime.pulse = 1.0
 				_float(Content.text("fx.placed"), Vector2(float(o.x), -260))
@@ -515,11 +554,15 @@ func _obj_height(o: Dictionary) -> float:
 
 
 ## For tests and debugging.
+## True when every stand has what it wants (the day's job is done).
 func pedestal_full() -> bool:
+	var any := false
 	for o in objects:
 		if o.kind == "pedestal":
-			return o.full
-	return false
+			any = true
+			if not o.full:
+				return false
+	return any
 
 
 func chest_count() -> int:

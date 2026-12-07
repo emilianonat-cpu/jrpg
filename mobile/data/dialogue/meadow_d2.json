@@ -1,0 +1,94 @@
+{
+	"_comment": "Day 2 (Turno 2). Same rules as meadow.json.",
+	"morning": [
+		{
+			"who": "mentor",
+			"text": "nov2.m1"
+		},
+		{
+			"who": "mentor",
+			"text": "nov2.m2"
+		},
+		{
+			"who": "mentor",
+			"text": "nov2.m3"
+		}
+	],
+	"mentor_again": [
+		{
+			"who": "mentor",
+			"text": "nov2.again"
+		}
+	],
+	"mentor_pot_done": [
+		{
+			"who": "mentor",
+			"text": "nov2.done"
+		}
+	],
+	"shift_over": [
+		{
+			"who": "mentor",
+			"text": "nov2.shift1"
+		},
+		{
+			"who": "mentor",
+			"text": "nov2.shift2"
+		},
+		{
+			"who": "mentor",
+			"text": "nov2.shift3"
+		}
+	],
+	"mentor_after_pay": [
+		{
+			"who": "mentor",
+			"text": "nov2.after_pay"
+		}
+	],
+	"mentor_after_incident": [
+		{
+			"who": "mentor",
+			"text": "nov.incident1"
+		},
+		{
+			"who": "mentor",
+			"text": "nov.incident2"
+		}
+	],
+	"not_yet": [
+		{
+			"who": "mentor",
+			"text": "nov.not_yet"
+		}
+	],
+	"gig": [
+		{
+			"who": "colleague",
+			"text": "gig2.1"
+		},
+		{
+			"who": "colleague",
+			"text": "gig2.2"
+		}
+	],
+	"gig_after": [
+		{
+			"who": "colleague",
+			"text": "gig2.after"
+		}
+	],
+	"pool_mate": [
+		{
+			"who": "pool_mate",
+			"text": "mate2.1",
+			"name": false
+		}
+	],
+	"board": [
+		{
+			"who": "board",
+			"text": "board.d2"
+		}
+	]
+}
