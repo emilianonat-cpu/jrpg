@@ -1,0 +1,22 @@
+{
+	"_comment": "The toy strip of meadow, seen from the side at grass level. x in world units, ground at y = 0. kinds: pool, grass, tree, item, pedestal (accepts one item), chest (accepts many), roots (a gap only a small enough body passes).",
+	"width": 3000,
+	"start_x": 170,
+	"objects": [
+		{"kind": "pool", "x": 150},
+		{"kind": "grass", "from": 420, "to": 860},
+		{"kind": "item", "id": "shard", "x": 540},
+		{"kind": "item", "id": "shard", "x": 720},
+		{"kind": "tree", "x": 1040},
+		{"kind": "item", "id": "resin", "x": 1090},
+		{"kind": "item", "id": "shard", "x": 1210},
+		{"kind": "pedestal", "x": 1420, "accepts": "pot"},
+		{"kind": "item", "id": "feather", "x": 1640},
+		{"kind": "item", "id": "pebble", "x": 1760},
+		{"kind": "roots", "x": 2020, "max_volume": 2.2},
+		{"kind": "item", "id": "coin", "x": 2260},
+		{"kind": "item", "id": "coin", "x": 2340},
+		{"kind": "item", "id": "seed", "x": 2420},
+		{"kind": "chest", "x": 2720, "accepts": "coin"}
+	]
+}

@@ -1,0 +1,441 @@
+{
+	"_comment": "Day 3 on the plane, open from the start (mode four). gx, gy in plane units. Quota 2 pots + 1 sprout. hero_rounds: the Heroes come during the shift (Gig walks to see them: gig_to) and again on the way home.",
+	"size": [
+		2800,
+		1300
+	],
+	"start": [
+		380,
+		640
+	],
+	"mode": "four",
+	"opens": false,
+	"hero_rounds": [
+		{
+			"when": [
+				"morning",
+				"shift"
+			],
+			"trigger_x": 800,
+			"route": [
+				[
+					2900,
+					420
+				],
+				[
+					1500,
+					420
+				],
+				[
+					1500,
+					1000
+				],
+				[
+					-300,
+					1000
+				]
+			],
+			"gig_to": [
+				1500,
+				560
+			]
+		},
+		{
+			"when": [
+				"home"
+			],
+			"trigger_x": 1500,
+			"route": [
+				[
+					2900,
+					640
+				],
+				[
+					2000,
+					640
+				],
+				[
+					2000,
+					250
+				],
+				[
+					-300,
+					250
+				]
+			]
+		}
+	],
+	"objects": [
+		{
+			"kind": "tuft",
+			"count": 190,
+			"seed": 31,
+			"arts": [
+				"tuft",
+				"tuft_b",
+				"flowers",
+				"tuft",
+				"tuft_dry",
+				"flowers",
+				"tuft_b",
+				"mushrooms"
+			]
+		},
+		{
+			"kind": "pool",
+			"gx": 260,
+			"gy": 620,
+			"gives": "water"
+		},
+		{
+			"kind": "npc",
+			"id": "pool_mate",
+			"gx": 110,
+			"gy": 540,
+			"slime": true,
+			"still": true
+		},
+		{
+			"kind": "npc",
+			"id": "pool_mate",
+			"gx": 160,
+			"gy": 720,
+			"slime": true,
+			"still": true
+		},
+		{
+			"kind": "npc",
+			"id": "pool_mate",
+			"gx": 90,
+			"gy": 640,
+			"slime": true,
+			"still": true
+		},
+		{
+			"kind": "npc",
+			"id": "mentor",
+			"gx": 520,
+			"gy": 560,
+			"art": "goblin"
+		},
+		{
+			"kind": "board",
+			"gx": 680,
+			"gy": 400,
+			"art": "board",
+			"scale": 0.8
+		},
+		{
+			"kind": "pay",
+			"gx": 860,
+			"gy": 560,
+			"art": "chest",
+			"scale": 0.8
+		},
+		{
+			"kind": "npc",
+			"id": "colleague",
+			"gx": 1050,
+			"gy": 700,
+			"slime": true
+		},
+		{
+			"kind": "item",
+			"id": "seed",
+			"gx": 900,
+			"gy": 950
+		},
+		{
+			"kind": "item",
+			"id": "shard",
+			"gx": 1200,
+			"gy": 300
+		},
+		{
+			"kind": "item",
+			"id": "shard",
+			"gx": 1350,
+			"gy": 1100
+		},
+		{
+			"kind": "item",
+			"id": "shard",
+			"gx": 1700,
+			"gy": 200
+		},
+		{
+			"kind": "item",
+			"id": "shard",
+			"gx": 2100,
+			"gy": 1050
+		},
+		{
+			"kind": "item",
+			"id": "shard",
+			"gx": 2400,
+			"gy": 350
+		},
+		{
+			"kind": "item",
+			"id": "shard",
+			"gx": 2550,
+			"gy": 900
+		},
+		{
+			"kind": "item",
+			"id": "resin",
+			"gx": 1900,
+			"gy": 1150
+		},
+		{
+			"kind": "item",
+			"id": "resin",
+			"gx": 2650,
+			"gy": 250
+		},
+		{
+			"kind": "item",
+			"id": "mud",
+			"gx": 1150,
+			"gy": 900
+		},
+		{
+			"kind": "item",
+			"id": "pebble",
+			"gx": 1650,
+			"gy": 1180
+		},
+		{
+			"kind": "item",
+			"id": "mushroom",
+			"gx": 1250,
+			"gy": 560
+		},
+		{
+			"kind": "item",
+			"id": "mushroom",
+			"gx": 2300,
+			"gy": 700
+		},
+		{
+			"kind": "pedestal",
+			"gx": 1350,
+			"gy": 640,
+			"accepts": "sprout",
+			"art": "bed",
+			"place_y": 30
+		},
+		{
+			"kind": "pedestal",
+			"gx": 1750,
+			"gy": 560,
+			"accepts": "pot",
+			"scale": 0.9
+		},
+		{
+			"kind": "pedestal",
+			"gx": 1750,
+			"gy": 760,
+			"accepts": "pot",
+			"scale": 0.9
+		},
+		{
+			"kind": "grass",
+			"gx": 1580,
+			"gy": 300,
+			"w": 340,
+			"h": 260,
+			"seed": 7
+		},
+		{
+			"kind": "grass",
+			"gx": 2150,
+			"gy": 800,
+			"w": 380,
+			"h": 380,
+			"seed": 8
+		},
+		{
+			"kind": "exit",
+			"gx": 2700,
+			"gy": 700,
+			"art": "sign_home"
+		},
+		{
+			"kind": "prop",
+			"art": "well",
+			"gx": 620,
+			"gy": 820
+		},
+		{
+			"kind": "prop",
+			"art": "barrel",
+			"gx": 930,
+			"gy": 440
+		},
+		{
+			"kind": "prop",
+			"art": "bush",
+			"gx": 1100,
+			"gy": 480
+		},
+		{
+			"kind": "prop",
+			"art": "berry_bush",
+			"gx": 2450,
+			"gy": 1200
+		},
+		{
+			"kind": "prop",
+			"art": "tree_autumn",
+			"gx": 2000,
+			"gy": 420
+		},
+		{
+			"kind": "prop",
+			"art": "tree_small",
+			"gx": 1300,
+			"gy": 200
+		},
+		{
+			"kind": "prop",
+			"art": "tree_pine",
+			"gx": 300,
+			"gy": 1150
+		},
+		{
+			"kind": "prop",
+			"art": "tree",
+			"gx": 2650,
+			"gy": 1200
+		},
+		{
+			"kind": "prop",
+			"art": "fence",
+			"gx": 2550,
+			"gy": 560
+		},
+		{
+			"kind": "prop",
+			"art": "fence",
+			"gx": 2670,
+			"gy": 560
+		},
+		{
+			"kind": "animal",
+			"art": "sheep",
+			"gx": 1000,
+			"gy": 1150,
+			"count": 3,
+			"range": 220,
+			"speed": 40,
+			"skittish": true,
+			"seed": 14
+		},
+		{
+			"kind": "animal",
+			"art": "chicken",
+			"gx": 2350,
+			"gy": 550,
+			"count": 3,
+			"range": 180,
+			"speed": 70,
+			"skittish": true,
+			"seed": 19
+		},
+		{
+			"kind": "animal",
+			"art": "cow",
+			"gx": 600,
+			"gy": 1150,
+			"count": 1,
+			"range": 150,
+			"speed": 25,
+			"seed": 12
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": -350,
+			"gy": 20
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 70,
+			"gy": 20
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 490,
+			"gy": 20
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 910,
+			"gy": 20
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 1330,
+			"gy": 20
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 1750,
+			"gy": 20
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 2170,
+			"gy": 20
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 2590,
+			"gy": 20
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 3010,
+			"gy": 20
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": -200,
+			"gy": 1300
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 500,
+			"gy": 1300
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 1200,
+			"gy": 1300
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 1900,
+			"gy": 1300
+		},
+		{
+			"kind": "prop",
+			"art": "forest",
+			"gx": 2600,
+			"gy": 1300
+		}
+	]
+}

@@ -1,0 +1,173 @@
+{
+	"_comment": "Central rules registry of the mobile toy (phase 1). Every number lives here. Override at runtime with Rules.set_override() or user://rules_override.json.",
+	"text": {
+		"language": "en"
+	},
+	"art": {
+		"pack": "prato_pixel"
+	},
+	"body": {
+		"_comment": "The slime's body. radius grows with sqrt(volume): bigger, never stronger.",
+		"radius": 46,
+		"radius_per_volume": 20,
+		"capacity": 9.0,
+		"speed": 260,
+		"weight_slowdown": 0.09,
+		"points": 24,
+		"stiffness": 70,
+		"stiffness_weight_loss": 0.05,
+		"damping": 7,
+		"flatten_wide": 0.75,
+		"flatten_low": 0.6,
+		"weight_squash": 0.025,
+		"weight_squash_max": 0.35,
+		"pulse_decay": 2.5,
+		"alpha": 0.82,
+		"spit_speed": 520,
+		"throw_speed": 900,
+		"reach": 26
+	},
+	"input": {
+		"hold_seconds": 0.22,
+		"look_seconds": 0.45,
+		"drag_pixels": 48,
+		"tap_radius": 90,
+		"steer_pixels": 70
+	},
+	"camera": {
+		"visible_height": 780,
+		"ground_from_top": 0.78,
+		"slime_from_left": 0.4,
+		"follow_speed": 5.0,
+		"far_parallax": 0.55,
+		"heroes_frame": 0.5,
+		"heroes_zoom_out": 1.5
+	},
+	"grass": {
+		"blades_per_100px": 7,
+		"height": 300,
+		"part_distance": 60,
+		"part_strength": 0.9,
+		"hide_max_volume": 2.6,
+		"hide_min_flat": 0.6
+	},
+	"world": {
+		"gravity": 2200,
+		"bump_seconds": 0.35
+	},
+	"heroes": {
+		"_comment": "The Heroes crossing the Meadow. decide_seconds = how long the cursor takes before Attack: the slime's real time.",
+		"walk_speed": 150,
+		"step_rate": 1.6,
+		"spot_range": 520,
+		"cursor_step": 0.55,
+		"decide_seconds": 2.8,
+		"strike_delay": 0.55,
+		"lunge_range": 520,
+		"loot_range": 700,
+		"loot_pause": 0.6,
+		"lost_pause": 1.4,
+		"after_pause": 1.6,
+		"trigger_x": 1580,
+		"start_offset": 900,
+		"sprite_scale": 1.4,
+		"gap": 150
+	},
+	"story": {
+		"_comment": "The vertical slice day.",
+		"wage_coins": 3,
+		"respawn_seconds": 1.8,
+		"exit_reach": 40,
+		"first_talk_delay": 0.9,
+		"days": 3
+	},
+	"home": {
+		"give_interval": 0.45,
+		"view_width": 1000
+	},
+	"prologue": {
+		"_comment": "The opening as Brand. Positions in world units (ground y = 0).",
+		"visible_height": 900,
+		"cam_y": -200,
+		"slime_x": -150,
+		"slime_scale": 0.9,
+		"hop": 40,
+		"hero_scale": 0.7,
+		"enter_x": 620,
+		"battle_x": -10,
+		"gap": 85,
+		"exit_x": 900,
+		"walk_in_seconds": 1.8,
+		"walk_out_seconds": 2.2,
+		"dash_seconds": 0.35,
+		"strike_reach": 110,
+		"win_seconds": 1.4,
+		"shake": 18,
+		"damage": 999,
+		"drops": 9,
+		"coins": 2,
+		"cam_x": -20
+	},
+	"dimensions": {
+		"_comment": "Test scene 'dimensions'. depth 0 = side view (one line), 1 = full plane. tilt = how much the plane is seen from above (3/4 view). iso uses 2:1 diamonds.",
+		"start_mode": "line",
+		"unlock_seconds": 1.6,
+		"tilt": 0.55,
+		"iso_x": 0.72,
+		"iso_y": 0.36,
+		"visible_height": 1250,
+		"follow_speed": 6.0,
+		"stick_deadzone": 26,
+		"reach": 40,
+		"hero_speed": 110,
+		"sprite_scale": 0.7,
+		"hero_scale": 0.62
+	},
+	"music": {
+		"_comment": "Music volumes (dB) per track or place, and crossfade time.",
+		"fade_seconds": 0.9,
+		"volume_db": {
+			"music_heroes": -7,
+			"music_meadow": -10,
+			"home": -15,
+			"dimensions": -12
+		}
+	},
+	"plane": {
+		"_comment": "The Meadow on a plane (scenes/plane_world.gd). tilt = how much of the ground you see from above (3/4). depth 0 = side line.",
+		"tilt": 1.0,
+		"unlock_seconds": 2.2,
+		"visible_height": 1150,
+		"side_visible_factor": 0.95,
+		"side_lift": 320,
+		"plane_lift": 90,
+		"follow_speed": 6.0,
+		"stand_front": 55,
+		"grass_area_per_blade": 1100,
+		"blade_scale": 1.0,
+		"throw_arc": 140,
+		"spit_distance": 120,
+		"throw_distance": 520,
+		"heroes_zoom_out": 1.3,
+		"heroes_frame": 0.65,
+		"sway_grass": 0.14,
+		"sway_tuft": 0.08,
+		"sway_tree": 0.03,
+		"wind_speed": 1.7,
+		"part_radius": 110,
+		"part_amount": 0.6,
+		"animal_flee": 160
+	},
+	"plane_heroes": {
+		"_comment": "The Heroes on the plane (scenes/plane_heroes.gd). Missing keys fall back to 'heroes'.",
+		"sprite_scale": 1.0,
+		"gap": 130,
+		"walk_speed": 170,
+		"spot_range": 520,
+		"lose_range": 900,
+		"lunge_range": 330,
+		"loot_range": 700,
+		"sleep_seconds": 6.0,
+		"spore_range": 280
+	}
+}

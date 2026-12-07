@@ -1,0 +1,41 @@
+; Engine configuration file.
+; Edit through Project > Project Settings in the Godot editor when possible.
+
+config_version=5
+
+[application]
+
+config/name="SLAYME mobile"
+config/description="Phase 1 of the mobile redesign: the slime toy. Names, texts, rules and art live in data/ and art/packs/."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.png"
+
+[autoload]
+
+Hooks="*res://core/hooks.gd"
+Rules="*res://core/rules.gd"
+Content="*res://core/content.gd"
+Art="*res://core/art.gd"
+Music="*res://core/music.gd"
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/size/window_width_override=405
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=false
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

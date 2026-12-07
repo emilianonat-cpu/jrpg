@@ -1,0 +1,160 @@
+{
+ "_comment": "PLACEHOLDER pack of the mobile toy, made by tools/make_toy_art.py. The slime body is computed by code (its shape deforms); its colours come from ui.slime_skin here.",
+ "sprites": {
+  "item_shard": {
+   "file": "item_shard.png"
+  },
+  "item_resin": {
+   "file": "item_resin.png"
+  },
+  "item_coin": {
+   "file": "item_coin.png"
+  },
+  "item_feather": {
+   "file": "item_feather.png"
+  },
+  "item_pebble": {
+   "file": "item_pebble.png"
+  },
+  "item_seed": {
+   "file": "item_seed.png"
+  },
+  "item_pot": {
+   "file": "item_pot.png",
+   "offset": [
+    0,
+    -55
+   ]
+  },
+  "pool": {
+   "file": "pool.png",
+   "offset": [
+    0,
+    0
+   ]
+  },
+  "tree": {
+   "file": "tree.png",
+   "offset": [
+    0,
+    -750
+   ]
+  },
+  "pedestal": {
+   "file": "pedestal.png",
+   "offset": [
+    0,
+    -56
+   ]
+  },
+  "chest": {
+   "file": "chest.png",
+   "offset": [
+    0,
+    -56
+   ]
+  },
+  "roots": {
+   "file": "roots.png",
+   "offset": [
+    0,
+    -150
+   ]
+  },
+  "grass_blade": {
+   "file": "grass_blade.png",
+   "offset": [
+    0,
+    -150
+   ]
+  },
+  "grass_blade_light": {
+   "file": "grass_blade_light.png",
+   "offset": [
+    0,
+    -150
+   ]
+  },
+  "ground": {
+   "file": "ground.png"
+  },
+  "hills": {
+   "file": "hills.png"
+  },
+  "short_grass": {
+   "file": "short_grass.png"
+  }
+ },
+ "ui": {
+  "slime_skin": {
+   "color": "#5fb6e8",
+   "outline": "#2a2522",
+   "highlight": "#e2f5ff",
+   "eyes": "#1d2430",
+   "inside_tint": "#bfe6ff",
+   "outline_width": 4
+  },
+  "sky": {
+   "color": "#f4efe3"
+  },
+  "float_text": {
+   "color": "#2a2522",
+   "outline": "#f4efe3",
+   "size": 34
+  }
+ },
+ "fonts": {
+  "main": {
+   "file": "atkinson-hyperlegible.woff"
+  }
+ },
+ "sounds": {
+  "gulp": {
+   "file": "gulp.wav"
+  },
+  "clink": {
+   "file": "clink.wav"
+  },
+  "plop": {
+   "file": "plop.wav"
+  },
+  "ding": {
+   "file": "ding.wav"
+  },
+  "bump": {
+   "file": "bump.wav"
+  },
+  "squish": {
+   "file": "squish.wav"
+  },
+  "blip": {
+   "file": "blip.wav"
+  },
+  "step": {
+   "file": "step.wav"
+  },
+  "pop": {
+   "file": "pop.wav"
+  },
+  "hero_sting": {
+   "file": "hero_sting.wav"
+  },
+  "bell": {
+   "file": "bell.wav"
+  },
+  "plip": {
+   "file": "plip.wav"
+  },
+  "fanfare_small": {
+   "file": "fanfare_small.wav"
+  },
+  "music_heroes": {
+   "file": "music_heroes.wav",
+   "loop": true
+  },
+  "music_meadow": {
+   "file": "music_meadow.wav",
+   "loop": true
+  }
+ }
+}
