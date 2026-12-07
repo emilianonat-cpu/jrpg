@@ -18,6 +18,10 @@ extends Node2D
 
 const SlimeScript := preload("res://scenes/slime.gd")
 
+var world_id := "world"
+var usable_kinds: Array = ["item", "pedestal", "chest"]
+var show_help := true
+var dialogue: Node = null
 var world: Dictionary = {}
 var width := 3000.0
 var objects: Array[Dictionary] = []
@@ -36,7 +40,7 @@ var _was_hidden := false
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color.html(str(Art.entry("sky").get("color", "#f4efe3"))))
 	font = Art.font("main")
-	world = Content.dict("world")
+	world = Content.dict(world_id)
 	width = float(world.get("width", 3000))
 	var defs := Content.dict("items")
 	_build_background()
@@ -63,13 +67,10 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- building
 
-func _sprite(id: String, pos: Vector2, z: int = 0, bottom := true) -> Sprite2D:
-	var s := Sprite2D.new()
-	s.texture = Art.texture(id)
+func _sprite(id: String, pos: Vector2, z: int = 0, bottom := true, still := false) -> ArtSprite:
+	var s := ArtSprite.make(id, bottom, still)
 	s.position = pos
 	s.z_index = z
-	if bottom and s.texture:
-		s.offset = Vector2(0, -s.texture.get_height() * 0.5)
 	add_child(s)
 	return s
 
@@ -97,6 +98,18 @@ func _build_background() -> void:
 	ground.position = Vector2(-1000, 0)
 	ground.z_index = -5
 	add_child(ground)
+	var edge := Art.texture("ground_edge")
+	if edge:
+		var e := Sprite2D.new()
+		e.texture = edge
+		e.hframes = maxi(1, int(Art.entry("ground_edge").get("frames", 1)))
+		e.centered = false
+		e.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		e.region_enabled = true
+		e.region_rect = Rect2(0, 0, width + 2000, edge.get_height())
+		e.position = Vector2(-1000, -edge.get_height() * 0.5)
+		e.z_index = -4
+		add_child(e)
 	var sg := Sprite2D.new()
 	sg.texture = Art.texture("short_grass")
 	if sg.texture:
@@ -129,7 +142,15 @@ func _build_objects() -> void:
 				d.count = 0
 			"roots":
 				d.node = _sprite("roots", Vector2(x, 4), 5)
+			_:
+				_build_extra(d)
 		objects.append(d)
+
+
+## For scenes built on the toy: other kinds of objects.
+func _build_extra(d: Dictionary) -> void:
+	if d.has("art"):
+		d.node = _sprite(str(d.art), Vector2(float(d.get("x", 0)), float(d.get("y", 0))), int(d.get("z", 0)))
 
 
 func _build_grass() -> void:
@@ -160,6 +181,7 @@ func _build_ui() -> void:
 	help = Label.new()
 	help.theme = theme
 	help.text = Content.text("help.start")
+	help.visible = show_help
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	help.offset_left = 28
@@ -176,6 +198,7 @@ func _build_ui() -> void:
 	restart.offset_right = -24
 	restart.offset_bottom = -30
 	restart.pressed.connect(func(): get_tree().reload_current_scene())
+	restart.visible = show_help
 	layer.add_child(restart)
 
 
@@ -239,7 +262,7 @@ func _update_items(dt: float) -> void:
 		if o.kind != "item" or not o.has("vel"):
 			continue
 		var v: Vector2 = o.vel
-		var n: Sprite2D = o.node
+		var n: Node2D = o.node
 		if v == Vector2.ZERO and n.position.y >= 0.0:
 			continue
 		v.y += g * dt
@@ -295,6 +318,10 @@ func _update_camera(dt: float) -> void:
 # ---------------------------------------------------------------- input
 
 func _unhandled_input(event: InputEvent) -> void:
+	if dialogue and dialogue.active:
+		if event is InputEventScreenTouch and not event.pressed:
+			dialogue.advance()
+		return
 	if event is InputEventScreenTouch:
 		var wp := _to_world(event.position)
 		if event.pressed:
@@ -357,12 +384,12 @@ func _pick(wp: Vector2, usable_only: bool) -> Dictionary:
 	var best := {}
 	var bd := Rules.num("input.tap_radius")
 	for o in objects:
-		if usable_only and not o.kind in ["item", "pedestal", "chest"]:
+		if usable_only and not o.kind in usable_kinds:
 			continue
 		if not o.has("node"):
 			continue
-		var n: Sprite2D = o.node
-		var h := n.texture.get_height() * n.scale.y if n.texture else 40.0
+		var n: Node2D = o.node
+		var h := _obj_height(o)
 		var top := n.position.y - h
 		var x := float(o.x)
 		var dx := absf(wp.x - x)
@@ -420,7 +447,7 @@ func _look(wp: Vector2) -> void:
 		"pedestal": msg = Content.text("look.pedestal.full" if o.full else "look.pedestal.empty")
 		"chest": msg = Content.text("look.chest", {"n": o.count})
 		_: msg = Content.text("look." + str(o.kind))
-	_float(msg, Vector2(float(o.x), o.node.position.y - (o.node.texture.get_height() if o.node.texture else 40) - 30))
+	_float(msg, Vector2(float(o.x), o.node.position.y - _obj_height(o) - 30))
 
 
 func _on_arrived(o: Dictionary) -> void:
@@ -450,6 +477,13 @@ func _on_arrived(o: Dictionary) -> void:
 				o.count += n
 				Art.play_sound("clink")
 				slime.pulse = 0.8
+		_:
+			_arrived_extra(o)
+
+
+## For scenes built on the toy: arriving at other kinds of objects.
+func _arrived_extra(_o: Dictionary) -> void:
+	pass
 
 
 func _float(msg: String, at: Vector2) -> void:
@@ -471,6 +505,13 @@ func _float(msg: String, at: Vector2) -> void:
 	tw.tween_property(l, "position:y", at.y - 70.0, 1.4)
 	tw.parallel().tween_property(l, "modulate:a", 0.0, 1.4).set_delay(0.6)
 	tw.tween_callback(l.queue_free)
+
+
+func _obj_height(o: Dictionary) -> float:
+	var n: Variant = o.get("node")
+	if n is ArtSprite:
+		return n.size().y
+	return float(o.get("height", 120.0))
 
 
 ## For tests and debugging.

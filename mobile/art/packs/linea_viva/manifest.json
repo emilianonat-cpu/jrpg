@@ -1,0 +1,190 @@
+{
+ "sprites": {
+  "item_shard": {
+   "file": "item_shard.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "item_resin": {
+   "file": "item_resin.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "item_coin": {
+   "file": "item_coin.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "item_feather": {
+   "file": "item_feather.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "item_pebble": {
+   "file": "item_pebble.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "item_seed": {
+   "file": "item_seed.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "item_pot": {
+   "file": "item_pot.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "wooden_sword": {
+   "file": "wooden_sword.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "rag_slime": {
+   "file": "rag_slime.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "apron": {
+   "file": "apron.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "pool": {
+   "file": "pool.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "tree": {
+   "file": "tree.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "pedestal": {
+   "file": "pedestal.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "chest": {
+   "file": "chest.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "board": {
+   "file": "board.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "roots": {
+   "file": "roots.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "grass_blade": {
+   "file": "grass_blade.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "grass_blade_light": {
+   "file": "grass_blade_light.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "sign_home": {
+   "file": "sign_home.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "ground": {
+   "file": "ground.png"
+  },
+  "ground_edge": {
+   "file": "ground_edge.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "hills": {
+   "file": "hills.png"
+  },
+  "short_grass": {
+   "file": "short_grass.png"
+  },
+  "home_room": {
+   "file": "home_room.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "goblin": {
+   "file": "goblin.png",
+   "frames": 3,
+   "fps": 8
+  },
+  "hero_leg": {
+   "file": "hero_leg.png"
+  },
+  "hero_cape": {
+   "file": "hero_cape.png"
+  },
+  "hero_sword": {
+   "file": "hero_sword.png"
+  }
+ },
+ "backgrounds": {},
+ "_comment": "Style G1 'Linea viva', made by tools/make_g1_art.py. Mobs' world boils (3 frames, 8 fps); Heroes are still. Sounds come from the placeholder pack.",
+ "ui": {
+  "slime_skin": {
+   "color": "#5fb6e8",
+   "outline": "#2a2522",
+   "highlight": "#e2f5ff",
+   "eyes": "#1d2430",
+   "inside_tint": "#bfe6ff",
+   "outline_width": 4,
+   "boil": 1.8,
+   "boil_fps": 8
+  },
+  "sky": {
+   "color": "#f4efe3"
+  },
+  "float_text": {
+   "color": "#2a2522",
+   "outline": "#f4efe3",
+   "size": 34
+  },
+  "bubble": {
+   "bg": "#fffdf6",
+   "border": "#2a2522",
+   "text": "#2a2522",
+   "size": 30,
+   "radius": 18
+  },
+  "bubble_slime": {
+   "bg": "#fffdf6",
+   "border": "#2a2522",
+   "text": "#1f3f8f",
+   "size": 34,
+   "radius": 18
+  },
+  "hero_menu": {
+   "bg": "#1a2a8a",
+   "border": "#ffffff",
+   "text": "#ffffff",
+   "size": 46
+  },
+  "card": {
+   "bg": "#2a2522",
+   "text": "#f4efe3",
+   "size": 40
+  }
+ },
+ "fonts": {
+  "main": {
+   "file": "atkinson-hyperlegible.woff"
+  },
+  "slime": {
+   "file": "patrick-hand.woff"
+  },
+  "heroes": {
+   "file": "vt323.woff"
+  }
+ }
+}

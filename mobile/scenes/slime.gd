@@ -21,6 +21,12 @@ var wobble := 0.0
 var in_hiding := false
 var scared := 0.0
 var skin: Dictionary = {}
+## A Ricalco: same shape, but its line never boils.
+var still := false
+var body_color := ""
+var size_scale := 1.0
+var _boil: Array[Vector2] = []
+var _boil_t := 0.0
 
 var _pts: Array[Vector2] = []   # world positions of the ring
 var _vel: Array[Vector2] = []
@@ -34,8 +40,9 @@ func _ready() -> void:
 	target_x = position.x
 	var n := Rules.integer("body.points", 24)
 	for i in n:
-		_pts.append(position + _shape_point(i, n, body.radius()))
+		_pts.append(position + _shape_point(i, n, _r()))
 		_vel.append(Vector2.ZERO)
+		_boil.append(Vector2.ZERO)
 	_overlay = Node2D.new()
 	_overlay.z_index = 1
 	_overlay.draw.connect(_draw_overlay)
@@ -72,6 +79,7 @@ func tick(dt: float, blocker: Callable) -> void:
 	pulse = maxf(0.0, pulse - dt * Rules.num("body.pulse_decay"))
 	wobble = body.update(dt)
 	_spring(dt)
+	_update_boil(dt)
 	_place_items(dt)
 	queue_redraw()
 	_overlay.queue_redraw()
@@ -96,7 +104,7 @@ func _shape_point(i: int, n: int, r: float) -> Vector2:
 
 func _spring(dt: float) -> void:
 	var n := _pts.size()
-	var r := body.radius()
+	var r := _r()
 	var k := Rules.num("body.stiffness") / (1.0 + body.weight() * Rules.num("body.stiffness_weight_loss"))
 	var d := Rules.num("body.damping")
 	for i in n:
@@ -113,10 +121,10 @@ func outline_points() -> PackedVector2Array:
 	var out := PackedVector2Array()
 	var n := _pts.size()
 	for i in n:
-		var p0 := _pts[(i - 1 + n) % n] - position
-		var p1 := _pts[i] - position
-		var p2 := _pts[(i + 1) % n] - position
-		var p3 := _pts[(i + 2) % n] - position
+		var p0 := _pts[(i - 1 + n) % n] - position + _boil[(i - 1 + n) % n]
+		var p1 := _pts[i] - position + _boil[i]
+		var p2 := _pts[(i + 1) % n] - position + _boil[(i + 1) % n]
+		var p3 := _pts[(i + 2) % n] - position + _boil[(i + 2) % n]
 		for s in 3:
 			var t := float(s) / 3.0
 			var t2 := t * t
@@ -131,7 +139,7 @@ func _color(key: String, fallback: String) -> Color:
 
 func _draw() -> void:
 	var poly := outline_points()
-	var c := _color("color", "#5fb6e8")
+	var c := Color.html(body_color) if body_color != "" else _color("color", "#5fb6e8")
 	c.a = Rules.num("body.alpha") * (0.55 if in_hiding else 1.0)
 	draw_colored_polygon(poly, c)
 
@@ -144,7 +152,7 @@ func _draw_overlay() -> void:
 	var closed := poly.duplicate()
 	closed.append(poly[0])
 	_overlay.draw_polyline(closed, _color("outline", "#2a2522"), float(skin.get("outline_width", 4)), true)
-	var s := _shape_size(body.radius())
+	var s := _shape_size(_r())
 	# highlight
 	var hl := _color("highlight", "#ffffff")
 	hl.a = 0.85
@@ -155,7 +163,7 @@ func _draw_overlay() -> void:
 	var ey := -s.y * 1.45 + s.y * 0.35 * flat
 	var ex := face * s.x * 0.12
 	var blink := fmod(_t, 4.3) < 0.12
-	var er := (4.8 if scared > 0.5 else 3.8) * (Rules.num("body.radius") / 30.0)
+	var er := (4.8 if scared > 0.5 else 3.8) * (Rules.num("body.radius") / 30.0) * size_scale
 	for side in [-1.0, 1.0]:
 		var pos := Vector2(ex + side * s.x * 0.32, ey)
 		if blink:
@@ -164,6 +172,18 @@ func _draw_overlay() -> void:
 			_overlay.draw_set_transform(pos, 0.0, Vector2(0.8, 1.0 - flat * 0.4))
 		_overlay.draw_circle(Vector2.ZERO, er, ec)
 	_overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _update_boil(dt: float) -> void:
+	var amt := float(skin.get("boil", 0.0))
+	if still or amt <= 0.0:
+		return
+	_boil_t += dt
+	if _boil_t < 1.0 / float(skin.get("boil_fps", 8)):
+		return
+	_boil_t = 0.0
+	for i in _boil.size():
+		_boil[i] = Vector2(randf_range(-amt, amt), randf_range(-amt, amt))
 
 
 func _rebuild_items() -> void:
@@ -182,7 +202,7 @@ func _rebuild_items() -> void:
 
 
 func _place_items(_dt: float) -> void:
-	var s := _shape_size(body.radius())
+	var s := _shape_size(_r())
 	var y := -10.0
 	for i in _items.size():
 		var sp := _items[i]
@@ -197,3 +217,12 @@ func _place_items(_dt: float) -> void:
 		y -= h * 0.75
 		# keep everything inside the body even when it is very full
 		sp.position.y = maxf(sp.position.y, -s.y * 1.8)
+
+
+func _r() -> float:
+	return body.radius() * size_scale
+
+
+## Radius on screen (Bit is smaller).
+func radius() -> float:
+	return _r()

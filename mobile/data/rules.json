@@ -1,7 +1,11 @@
 {
 	"_comment": "Central rules registry of the mobile toy (phase 1). Every number lives here. Override at runtime with Rules.set_override() or user://rules_override.json.",
-	"text": {"language": "en"},
-	"art": {"pack": "placeholder"},
+	"text": {
+		"language": "en"
+	},
+	"art": {
+		"pack": "linea_viva"
+	},
 	"body": {
 		"_comment": "The slime's body. radius grows with sqrt(volume): bigger, never stronger.",
 		"radius": 46,
@@ -47,5 +51,32 @@
 	"world": {
 		"gravity": 2200,
 		"bump_seconds": 0.35
+	},
+	"heroes": {
+		"_comment": "The Heroes crossing the Meadow. decide_seconds = how long the cursor takes before Attack: the slime's real time.",
+		"walk_speed": 150,
+		"step_rate": 1.6,
+		"step_lift": 40,
+		"spot_range": 620,
+		"cursor_step": 0.55,
+		"decide_seconds": 2.8,
+		"strike_delay": 0.55,
+		"lunge_range": 520,
+		"loot_range": 700,
+		"loot_pause": 0.6,
+		"lost_pause": 1.4,
+		"after_pause": 1.6,
+		"trigger_x": 1580,
+		"start_offset": 900
+	},
+	"story": {
+		"_comment": "The vertical slice day.",
+		"wage_coins": 3,
+		"respawn_seconds": 1.8,
+		"exit_reach": 40,
+		"first_talk_delay": 0.9
+	},
+	"home": {
+		"give_interval": 0.45
 	}
 }

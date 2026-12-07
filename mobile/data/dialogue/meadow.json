@@ -1,0 +1,23 @@
+{
+	"_comment": "The vertical slice day. who = role id from names.json ('slime' = Slayme, handwritten, rare). text = key in text/en.json.",
+	"morning": [
+		{"who": "mentor", "text": "nov.m1"},
+		{"who": "mentor", "text": "nov.m2"},
+		{"who": "mentor", "text": "nov.m3"},
+		{"who": "mentor", "text": "nov.m4"}
+	],
+	"mentor_again": [{"who": "mentor", "text": "nov.again"}],
+	"mentor_pot_done": [{"who": "mentor", "text": "nov.pot_done"}],
+	"shift_over": [
+		{"who": "mentor", "text": "nov.shift1"},
+		{"who": "mentor", "text": "nov.shift2"},
+		{"who": "mentor", "text": "nov.shift3"}
+	],
+	"mentor_after_pay": [{"who": "mentor", "text": "nov.after_pay"}],
+	"mentor_after_incident": [{"who": "mentor", "text": "nov.incident1"}, {"who": "mentor", "text": "nov.incident2"}],
+	"not_yet": [{"who": "mentor", "text": "nov.not_yet"}],
+	"gig": [{"who": "colleague", "text": "gig.1"}, {"who": "colleague", "text": "gig.2"}],
+	"gig_after": [{"who": "colleague", "text": "gig.after"}],
+	"pool_mate": [{"who": "pool_mate", "text": "mate.1", "name": false}],
+	"board": [{"who": "board", "text": "board.today"}]
+}

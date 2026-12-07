@@ -1,5 +1,7 @@
 {
 	"shard": "Pot shard", "resin": "Resin", "coin": "Coin", "feather": "Feather", "pebble": "Pebble",
 	"seed": "Seed", "pot": "Glued pot", "pool": "The Pool", "tree": "Old tree", "pedestal": "Pot stand",
-	"chest": "Chest", "roots": "Roots", "grass": "Tall grass", "slime": "You"
+	"chest": "Chest", "roots": "Roots", "grass": "Tall grass", "slime": "You",
+	"mentor": "Novecento", "colleague": "Gig", "partner": "Ada", "kid": "Bit", "board": "The Board",
+	"hero_sword": "Brand", "pool_mate": "A slime", "exit": "Home"
 }

@@ -1,0 +1,15 @@
+{
+	"arrive": [
+		{"who": "partner", "text": "ada.how"},
+		{"who": "slime", "text": "slime.fine"}
+	],
+	"count_3": [{"who": "partner", "text": "ada.count3"}],
+	"count_2": [{"who": "partner", "text": "ada.count2"}],
+	"count_1": [{"who": "partner", "text": "ada.count1a"}, {"who": "partner", "text": "ada.count1b"}],
+	"count_0": [{"who": "partner", "text": "ada.count0a"}, {"who": "partner", "text": "ada.count0b"}],
+	"kid": [
+		{"who": "kid", "text": "bit.1"},
+		{"who": "kid", "text": "bit.2"}
+	],
+	"night": [{"who": "partner", "text": "ada.night"}]
+}

@@ -126,6 +126,27 @@
   },
   "squish": {
    "file": "squish.wav"
+  },
+  "blip": {
+   "file": "blip.wav"
+  },
+  "step": {
+   "file": "step.wav"
+  },
+  "pop": {
+   "file": "pop.wav"
+  },
+  "hero_sting": {
+   "file": "hero_sting.wav"
+  },
+  "bell": {
+   "file": "bell.wav"
+  },
+  "plip": {
+   "file": "plip.wav"
+  },
+  "fanfare_small": {
+   "file": "fanfare_small.wav"
   }
  }
 }

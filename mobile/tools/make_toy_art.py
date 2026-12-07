@@ -133,6 +133,37 @@ def tone(name, f0, f1, dur, kind="sine", vol=0.4, noise=0.0):
     return {"file": name + ".wav"}
 
 
+def chord(name, freqs, dur):
+    rate = 22050
+    n = int(rate * dur)
+    frames = bytearray()
+    for i in range(n):
+        t = i / rate
+        k = min(len(freqs) - 1, int(i / n * len(freqs) * 1.6))
+        s = sum(math.sin(2 * math.pi * f * t) for f in freqs[: k + 1]) / len(freqs)
+        env = min(1.0, i / (rate * 0.01)) * (1 - i / n) ** 1.5
+        frames += struct.pack("<h", int(s * env * 0.5 * 32767))
+    with wave.open(os.path.join(OUT, name + ".wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(bytes(frames))
+    return {"file": name + ".wav"}
+
+
+def bell(name, dur):
+    """The electric factory shift bell: a buzzing ring."""
+    rate = 22050
+    n = int(rate * dur)
+    frames = bytearray()
+    for i in range(n):
+        t = i / rate
+        ring = 1.0 if math.sin(2 * math.pi * 1100 * t) > 0 else -1.0
+        buzz = 0.5 + 0.5 * (1.0 if math.sin(2 * math.pi * 28 * t) > 0 else 0.0)
+        env = min(1.0, i / (rate * 0.01)) * (1.0 if i < n * 0.85 else (n - i) / (n * 0.15))
+        frames += struct.pack("<h", int(ring * buzz * env * 0.18 * 32767))
+    with wave.open(os.path.join(OUT, name + ".wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(bytes(frames))
+    return {"file": name + ".wav"}
+
+
 def sounds():
     return {
         "gulp": tone("gulp", 520, 150, 0.16),
@@ -141,6 +172,13 @@ def sounds():
         "ding": tone("ding", 880, 870, 0.45, vol=0.35),
         "bump": tone("bump", 120, 70, 0.18, noise=0.2),
         "squish": tone("squish", 300, 180, 0.2, noise=0.15, vol=0.3),
+        "blip": tone("blip", 660, 700, 0.05, vol=0.18),
+        "step": tone("step", 80, 50, 0.16, noise=0.25, vol=0.5),
+        "pop": tone("pop", 700, 90, 0.28, vol=0.45),
+        "hero_sting": chord("hero_sting", [523, 659, 784, 1046], 0.9),
+        "bell": bell("bell", 1.4),
+        "plip": tone("plip", 300, 900, 0.14, vol=0.3),
+        "fanfare_small": chord("fanfare_small", [784, 988, 1175], 0.5),
     }
 
 

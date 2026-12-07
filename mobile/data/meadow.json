@@ -1,0 +1,91 @@
+{
+	"_comment": "The vertical slice Meadow, seen from the side at grass level. kinds as in world.json, plus: board, npc (role id, art or slime), pay (the chest that pays the shift), exit (the way home). A pool mate with still = true is a Ricalco: same drawing, no boil. Nobody says so.",
+	"width": 3000,
+	"start_x": 300,
+	"objects": [
+		{
+			"kind": "pool",
+			"x": 230
+		},
+		{
+			"kind": "npc",
+			"id": "pool_mate",
+			"x": 60,
+			"slime": true
+		},
+		{
+			"kind": "npc",
+			"id": "pool_mate",
+			"x": 150,
+			"slime": true,
+			"still": true
+		},
+		{
+			"kind": "npc",
+			"id": "mentor",
+			"x": 430,
+			"art": "goblin"
+		},
+		{
+			"kind": "board",
+			"x": 580,
+			"art": "board"
+		},
+		{
+			"kind": "pay",
+			"x": 740,
+			"art": "chest"
+		},
+		{
+			"kind": "npc",
+			"id": "pool_mate",
+			"x": 880,
+			"slime": true
+		},
+		{
+			"kind": "item",
+			"id": "shard",
+			"x": 1000
+		},
+		{
+			"kind": "item",
+			"id": "shard",
+			"x": 1150
+		},
+		{
+			"kind": "npc",
+			"id": "colleague",
+			"x": 1250,
+			"slime": true
+		},
+		{
+			"kind": "pedestal",
+			"x": 1370,
+			"accepts": "pot"
+		},
+		{
+			"kind": "grass",
+			"from": 1530,
+			"to": 2040
+		},
+		{
+			"kind": "item",
+			"id": "shard",
+			"x": 1760
+		},
+		{
+			"kind": "tree",
+			"x": 2250
+		},
+		{
+			"kind": "item",
+			"id": "resin",
+			"x": 2310
+		},
+		{
+			"kind": "exit",
+			"x": 2800,
+			"art": "sign_home"
+		}
+	]
+}
